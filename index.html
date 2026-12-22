@@ -155,14 +155,15 @@ const url=(to,way)=>'https://www.google.com/maps/dir/?api=1&travelmode=two-wheel
 const ll=s=>s.p+','+s.q;
 
 function draw(){
-  const A=start(),B=goal(),P=[A,...stops,B],{full,first}=lim(),own=plan.addr&&!coord(plan.addr)&&stops.length,dest=coord(plan.addr)?ll(B):plan.addr?(/^.{2}[市縣]/.test(plan.addr)?'':B.n+' ')+plan.addr:office(plan.t);
+  const A=start(),B=goal(),P=[A,...stops,B],{full,first}=lim(),own=plan.addr&&!coord(plan.addr)&&!/\d+號/.test(plan.addr)&&stops.length,dest=coord(plan.addr)?ll(B):plan.addr?(/^.{2}[市縣]/.test(plan.addr)?'':B.n+' ')+plan.addr:office(plan.t);
   const L=P.slice(1).map((p,i)=>km(P[i],p)),tot=L.reduce((a,b)=>a+b,0),bad=L.some((d,i)=>d>(i?full:first));
   $('res').hidden=false;
   $('msg').hidden=!bad;$('msg').innerHTML=bad?'<span class="bad">有路段超過可行駛里程，請於該路段加入換電站，或重新排入。</span>':'';
   $('sum').textContent=`全程約 ${Math.round(tot)} 公里，換電 ${stops.length} 次`;
   const seg=[],T=[...stops.map(ll),dest],W=own?T.slice(0,-1):T; // 自填目的地另成一段，避免選擇地點時遺失換電站
-  for(let i=0;i<W.length;i+=4)seg.push([i,W.slice(i,i+4)]);if(own)seg.push([W.length,[dest]]);
-  $('nav').innerHTML=seg.map(([i,w],k)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(url(w[w.length-1],w.slice(0,-1)))}">${seg.length>1?`第 ${k+1} 段：至${i+w.length===T.length?'目的地':`第 ${i+w.length} 站`}`:'開啟 Google 地圖導航'}</a>`).join('')+'<p class="sub">依實際道路規劃機車路線，並提供語音導航。</p>'+(seg.length>1?'<p class="sub">'+(own?'先導航至換電站，換電完成後再按下一段前往目的地。':'Google 地圖單次停靠站有限，故分段導航。抵達後再按下一段。')+'</p>':'');
+  for(let i=0;i<W.length;i+=10)seg.push([i,W.slice(i,i+10)]);if(own)seg.push([W.length,[dest]]);
+  const sig=seg.map(x=>x[1]).join('|'),sv=stepMem||store.get('swap-step'),k=sv&&sv.sig===sig&&Date.now()-sv.t<432e5?Math.min(sv.k,seg.length-1):0,[si,sw]=seg[k],to=si+sw.length===T.length?'目的地':`第 ${si+sw.length} 站`,more=k<seg.length-1;
+  $('nav').dataset.sig=sig;$('nav').innerHTML=`<a class="btn" target="_blank" rel="noopener"${more?` data-step="${k+1}"`:''} href="${esc(url(sw[sw.length-1],sw.slice(0,-1)))}">${k?`繼續導航至${to}`:'開啟 Google 地圖導航'}</a>`+(more?`<p class="sub">將導航至${to}。換電完成後返回本頁，再按同一按鈕即可繼續。</p>`:'<p class="sub">依實際道路規劃機車路線，並提供語音導航。</p>')+(k?`<button data-step="${k-1}">返回上一段導航</button>`:'');
   const leg=i=>{const l=i?full:first,over=L[i]>l;return `<div class="leg"><span class="${over?'bad':'sub'}">行駛約 ${Math.round(L[i])} 公里${over?`，超過可行駛的 ${Math.round(l)} 公里`:''}</span><select id="add${i}" data-add="${i}" aria-label="於此路段加入換電站"><option value="">於此路段加入換電站</option>${between(P[i],P[i+1],l,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select></div>`};
   $('list').innerHTML=`<li><b>${esc(A.n)}</b><span class="sub">出發，電量 ${plan.pct}%；導航由目前位置開始</span>${leg(0)}</li>`+stops.map((s,i)=>`<li class="st"><b>${i+1}. ${esc(s.n)}</b><span class="sub">${esc(s.a)}　${s.h?'24 小時':'<span class="bad">非 24 小時，請確認營業時間</span>'}</span><div class="tools"><select id="chg${i}" data-chg="${i}" aria-label="更換第 ${i+1} 站"><option value="">更換</option>${between(P[i],P[i+2],i?full:first,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select><button data-del="${i}">刪除</button><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>${leg(i+1)}</li>`).join('')+`<li><b>${esc(coord(plan.addr)?B.n:plan.addr||B.n)}</b><span class="sub">抵達${plan.addr?'':'（'+esc(office(plan.t))+'）'}</span></li>`;
   map(P);store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)});
@@ -184,8 +185,10 @@ function run(scroll){
   if(!c&&!p.gps&&p.f.join()===p.t.join())return say('出發地與目的地相同，請重新選擇。');
   plan=p;const r=solve();
   if(!r)return say('以目前的里程設定，找不到可銜接的換電站。請提高滿電里程或出發電量，或改選其他地點。');
-  stops=r;draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
+  stops=r;setStep(null);draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
 }
+let stepMem=null;const setStep=v=>{stepMem=v;store.set('swap-step',v)}; // 導航進度，保留 12 小時
+document.addEventListener('click',e=>{const a=e.target.closest('[data-step]');if(!a)return;setStep({sig:$('nav').dataset.sig,k:+a.dataset.step,t:Date.now()});setTimeout(()=>{if(plan)draw()},a.href?800:0)});
 function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))return run();stops=r;draw()}
 function listSaved(){$('saved').innerHTML=saved.map((s,i)=>`<div class="row"><button data-load="${i}">${esc(s.name)}</button><button data-rm="${i}">刪除</button></div>`).join('')||'<p class="sub">尚無儲存的路線。</p>'}
 
@@ -215,7 +218,7 @@ $('keep').onclick=()=>{
   const name=$('name').value.trim()||`${plan.f[1]} → ${plan.t[1]}`,o={...plan,gps:null,name,stops:stops.map(s=>s.id)},i=saved.findIndex(s=>s.name===name);
   i<0?saved.push(o):saved[i]=o;$('smsg').textContent=store.set('swap-saved',saved)?`已儲存「${name}」。`:'此瀏覽器無法保存資料，關閉頁面後將消失。';$('name').value='';listSaved()};
 $('saved').onclick=e=>{const{load,rm}=e.target.dataset;
-  if(load!=null){if(!has(saved[+load]))return $('smsg').textContent='此路線的地區已無換電站，無法載入。';show(saved[+load]);$('name').value=saved[+load].name;scrollTo(0,0)}
+  if(load!=null){if(!has(saved[+load]))return $('smsg').textContent='此路線的地區已無換電站，無法載入。';setStep(null);show(saved[+load]);$('name').value=saved[+load].name;scrollTo(0,0)}
   if(rm!=null){if(e.target.textContent!=='確定刪除'){e.target.textContent='確定刪除';return}saved.splice(+rm,1);store.set('swap-saved',saved);listSaved()}};
 new ResizeObserver(()=>{if(plan&&!$('res').hidden)map([start(),...stops,goal()])}).observe($('map'));
 
