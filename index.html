@@ -154,14 +154,14 @@ const url=(to,way)=>'https://www.google.com/maps/dir/?api=1&travelmode=two-wheel
 const ll=s=>s.p+','+s.q;
 
 function draw(){
-  const A=start(),B=pt(plan.t),P=[A,...stops,B],{full,first}=lim(),dest=plan.addr||office(plan.t);
+  const A=start(),B=pt(plan.t),P=[A,...stops,B],{full,first}=lim(),own=plan.addr&&stops.length,dest=plan.addr?(/^.{2}[市縣]/.test(plan.addr)?'':B.n+' ')+plan.addr:office(plan.t);
   const L=P.slice(1).map((p,i)=>km(P[i],p)),tot=L.reduce((a,b)=>a+b,0),bad=L.some((d,i)=>d>(i?full:first));
   $('res').hidden=false;
   $('msg').hidden=!bad;$('msg').innerHTML=bad?'<span class="bad">有路段超過可行駛里程，請於該路段加入換電站，或重新排入。</span>':'';
   $('sum').textContent=`全程約 ${Math.round(tot)} 公里，換電 ${stops.length} 次`;
-  const seg=[],T=[...stops.map(ll),dest];
-  for(let i=0;i<T.length;i+=4)seg.push([i,T.slice(i,i+4)]);
-  $('nav').innerHTML=seg.map(([i,w],k)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(url(w[w.length-1],w.slice(0,-1)))}">${seg.length>1?`第 ${k+1} 段導航（至${i+w.length===T.length?'目的地':`第 ${i+w.length} 站`}）`:'開啟 Google 地圖導航'}</a>`).join('')+'<p class="sub">依實際道路規劃機車路線，並提供語音導航。</p>'+(seg.length>1?'<p class="sub">Google 地圖單次停靠站有限，故分段導航。抵達後再按下一段。</p>':'');
+  const seg=[],T=[...stops.map(ll),dest],W=own?T.slice(0,-1):T; // 自填目的地另成一段，避免選擇地點時遺失換電站
+  for(let i=0;i<W.length;i+=4)seg.push([i,W.slice(i,i+4)]);if(own)seg.push([W.length,[dest]]);
+  $('nav').innerHTML=seg.map(([i,w],k)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(url(w[w.length-1],w.slice(0,-1)))}">${seg.length>1?`第 ${k+1} 段：至${i+w.length===T.length?'目的地':`第 ${i+w.length} 站`}`:'開啟 Google 地圖導航'}</a>`).join('')+'<p class="sub">依實際道路規劃機車路線，並提供語音導航。</p>'+(seg.length>1?'<p class="sub">'+(own?'先導航至換電站，換電完成後再按下一段前往目的地。':'Google 地圖單次停靠站有限，故分段導航。抵達後再按下一段。')+'</p>':'');
   const leg=i=>{const l=i?full:first,over=L[i]>l;return `<div class="leg"><span class="${over?'bad':'sub'}">行駛約 ${Math.round(L[i])} 公里${over?`，超過可行駛的 ${Math.round(l)} 公里`:''}</span><select id="add${i}" data-add="${i}" aria-label="於此路段加入換電站"><option value="">於此路段加入換電站</option>${between(P[i],P[i+1],l,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select></div>`};
   $('list').innerHTML=`<li><b>${esc(A.n)}</b><span class="sub">出發，電量 ${plan.pct}%；導航由目前位置開始</span>${leg(0)}</li>`+stops.map((s,i)=>`<li class="st"><b>${i+1}. ${esc(s.n)}</b><span class="sub">${esc(s.a)}　${s.h?'24 小時':'<span class="bad">非 24 小時，請確認營業時間</span>'}</span><div class="tools"><select id="chg${i}" data-chg="${i}" aria-label="更換第 ${i+1} 站"><option value="">更換</option>${between(P[i],P[i+2],i?full:first,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select><button data-del="${i}">刪除</button><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>${leg(i+1)}</li>`).join('')+`<li><b>${esc(plan.addr||B.n)}</b><span class="sub">抵達${plan.addr?'':'（'+esc(office(plan.t))+'）'}</span></li>`;
   map(P);store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)});
@@ -286,4 +286,4 @@ navigator.storage?.persist?.().catch(()=>{});{const H=[],u=document.createElemen
 </script>
 </body>
 </html>
-<style>#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#bar .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}body{padding-bottom:86px}</style><div id="bar" hidden></div><script>{const n=document.getElementById('nav'),r=document.getElementById('res'),b=document.getElementById('bar'),f=()=>{const a=n.querySelector('a');b.hidden=r.hidden||!a;b.innerHTML=a?a.outerHTML:''};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});f()}</script>
+<style>#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#bar .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}#bar.many{display:flex;gap:8px;overflow-x:auto}#bar.many .btn{flex:1 0 45%;font-size:15px;line-height:1.3}body{padding-bottom:86px}</style><div id="bar" hidden></div><script>{const n=document.getElementById('nav'),r=document.getElementById('res'),b=document.getElementById('bar'),f=()=>{const a=[...n.querySelectorAll('a')];b.hidden=r.hidden||!a.length;b.className=a.length>1?'many':'';b.innerHTML=a.map(x=>x.outerHTML).join('')};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});f()}</script>
