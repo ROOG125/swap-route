@@ -131,14 +131,14 @@ function solve(){
   const A=start(),B=pt(plan.t),{full,first}=lim(),D=km(A,B);
   if(D<=first)return[];
   const N=ST.filter(s=>km(A,s)+km(s,B)<=D*1.4+20),n=N.length,g=new Float64Array(n),prev=new Int32Array(n).fill(-1),done=new Uint8Array(n);
-  const pen=s=>9+(s.h?0:5);
-  N.forEach((s,i)=>{const d=km(A,s);g[i]=d<=first?d+pen(s):Infinity});
+  const pen=(s,d,u)=>9+(s.h?0:5)+4*Math.max(0,1-d/10)+2*Math.max(0,km(s,B)-km(u,B)); // 避免過早換電與折返
+  N.forEach((s,i)=>{const d=km(A,s);g[i]=d<=first?d+pen(s,d,A):Infinity});
   let best=Infinity,end=-1;
   for(;;){
     let u=-1;for(let i=0;i<n;i++)if(!done[i]&&g[i]<Infinity&&(u<0||g[i]<g[u]))u=i;
     if(u<0||g[u]>=best)break;done[u]=1;
     const db=km(N[u],B);if(db<=full&&g[u]+db<best){best=g[u]+db;end=u}
-    for(let v=0;v<n;v++)if(!done[v]){const d=km(N[u],N[v]);if(d<=full){const c=g[u]+d+pen(N[v]);if(c<g[v]){g[v]=c;prev[v]=u}}}
+    for(let v=0;v<n;v++)if(!done[v]){const d=km(N[u],N[v]);if(d<=full){const c=g[u]+d+pen(N[v],d,N[u]);if(c<g[v]){g[v]=c;prev[v]=u}}}
   }
   if(end<0)return null;
   const r=[];for(let i=end;i>=0;i=prev[i])r.unshift(N[i]);return r;
@@ -204,7 +204,7 @@ $('gps').onclick=()=>{
 for(const k of['fc','fd'])$(k).addEventListener('change',()=>setGps(null));
 for(const k of['f','t'])$(k+'c').onchange=e=>{$(k+'d').innerHTML=opt(Object.keys(AREA[e.target.value]))};
 $('td').addEventListener('change',()=>$('addr').value='');$('tc').addEventListener('change',()=>$('addr').value='');
-$('go').onclick=()=>run(true);
+$('go').onclick=()=>{const b=$('go'),end=()=>{b.disabled=false;b.textContent='排入換電站';run(true)};if(!ST.length||!navigator.geolocation)return run(true);b.disabled=true;b.textContent='定位中…';navigator.geolocation.getCurrentPosition(({coords:c})=>{const g={p:c.latitude,q:c.longitude};setGps(km(g,pt(form().f))<=27?g:null);end()},end,{enableHighAccuracy:true,timeout:6000,maximumAge:30000})}; // 人在出發地附近時，以實際位置起算
 $('swap').onclick=()=>{setGps(null);const p=form();fill({...p,f:p.t,t:p.f,addr:''});run()};
 $('list').onchange=e=>{const s=BY[e.target.value],{add,chg}=e.target.dataset;if(!s)return;if(add!=null)stops.splice(+add,0,s);else stops.splice(+chg,1,s);draw()};
 $('list').onclick=e=>{const d=e.target.dataset.del;if(d!=null){stops.splice(+d,1);draw()}};
