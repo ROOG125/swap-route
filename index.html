@@ -74,7 +74,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 </style>
 <main class="band">
 <p id="msg" role="status">站點資料載入中…</p>
-<section id="near" hidden><h2>最近的換電站</h2><div id="nearl"></div></section>
+<section id="near" hidden><h2 id="nearh"></h2><div id="nearl"></div></section>
 <div id="res" hidden>
 <div><h2>換電站位置示意圖</h2><svg id="map" role="img" aria-label="路線與沿途換電站位置示意圖"></svg><p class="sub">本圖僅標示換電站的位置與順序，虛線並非行駛路線。實際道路與語音導航請按「開啟 Google 地圖導航」。</p></div>
 <div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線。Google 地圖須連線方能規劃路線，請於連線後開啟導航。</p><div id="nav"></div><ol id="list"></ol></div>
@@ -167,7 +167,7 @@ function draw(){
   $('nav').dataset.sig=sig;$('nav').innerHTML=`<a class="btn" target="_blank" rel="noopener"${more?` data-step="${k+1}"`:''} href="${esc(url(sw[sw.length-1],sw.slice(0,-1)))}">${k?`繼續導航至${to}`:'開啟 Google 地圖導航'}</a>`+(more?`<p class="sub">將導航至${to}。換電完成後返回本頁，再按同一按鈕即可繼續。</p>`:'<p class="sub">依實際道路規劃機車路線，並提供語音導航。</p>')+(k?`<button data-step="${k-1}">返回上一段導航</button>`:'');
   const leg=i=>{const l=i?full:first,over=L[i]>l;return `<div class="leg"><span class="${over?'bad':'sub'}">行駛約 ${Math.round(L[i])} 公里${over?`，超過可行駛的 ${Math.round(l)} 公里`:''}</span><select id="add${i}" data-add="${i}" aria-label="於此路段加入換電站"><option value="">於此路段加入換電站</option>${between(P[i],P[i+1],l,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select></div>`};
   $('list').innerHTML=`<li><b>${esc(A.n)}</b><span class="sub">出發，電量 ${plan.pct}%；導航由目前位置開始</span>${leg(0)}</li>`+stops.map((s,i)=>`<li class="st"><b>${i+1}. ${esc(s.n)}</b><span class="sub">${esc(s.a)}　${s.h?'24 小時':'<span class="bad">非 24 小時，請確認營業時間</span>'}</span><div class="tools"><select id="chg${i}" data-chg="${i}" aria-label="更換第 ${i+1} 站"><option value="">更換</option>${between(P[i],P[i+2],i?full:first,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select><button data-del="${i}">刪除</button><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>${leg(i+1)}</li>`).join('')+`<li><b>${esc(coord(plan.addr)?B.n:plan.addr||B.n)}</b><span class="sub">抵達${plan.addr?'':'（'+esc(office(plan.t))+'）'}</span></li>`;
-  map(P);store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)});
+  nearby();map(P);store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)});
 }
 function map(P){
   const el=$('map'),W=el.clientWidth||340,H=el.clientHeight||300,k=Math.cos(24*rad),m=36;
@@ -193,9 +193,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-step]');if
 function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))return run();stops=r;draw()}
 function listSaved(){$('saved').innerHTML=saved.map((s,i)=>`<div class="row"><button data-load="${i}">${esc(s.name)}</button><button data-rm="${i}">刪除</button></div>`).join('')||'<p class="sub">尚無儲存的路線。</p>'}
 
+// 目前位置至目的地之間的換電站，排除反方向者
+function nearby(){
+  if(!plan.gps)return;const g=plan.gps,B=goal(),D=km(g,B),a=ST.map(s=>({s,d:km(g,s),e:km(s,B)})).sort((x,y)=>x.d-y.d),L=a.filter(o=>o.e<D&&o.d*o.d+D*D-o.e*o.e>=o.d*D/2&&o.d+o.e-D<=Math.max(2,D*.25)).slice(0,3); // 與目的地方向相差約 75 度內
+  $('nearh').textContent=L.length?'順路的換電站':'最近的換電站（無順路站點）';
+  $('nearl').innerHTML=(L.length?L:a.slice(0,3)).map(({s,d})=>`<div class="row"><p><b>${esc(s.n)}</b><br><span class="sub">約 ${d.toFixed(1)} 公里　${s.h?'24 小時':'非 24 小時'}</span></p><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>`).join('');
+}
 function setGps(g){
   gps=g;$('gps').setAttribute('aria-pressed',!!g);$('gps').textContent=g?'重新定位（GPS）':'以目前位置出發（GPS）';$('near').hidden=!g;
-  if(g)$('nearl').innerHTML=ST.map(s=>({s,d:km(g,s)})).sort((a,b)=>a.d-b.d).slice(0,3).map(({s,d})=>`<div class="row"><p><b>${esc(s.n)}</b><br><span class="sub">約 ${d.toFixed(1)} 公里　${s.h?'24 小時':'非 24 小時'}</span></p><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>`).join('');
 }
 $('gps').onclick=()=>{
   const note=t=>{$('msg').hidden=false;$('msg').innerHTML=`<span class="bad">${esc(t)}</span>`};
