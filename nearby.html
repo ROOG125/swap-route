@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>附近換電站</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#0e151c);--ink:light-dark(#14202b,#e9f0f6);--sub:light-dark(#50616f,#a5b5c2);--line:light-dark(#d3dce3,#2c3a46);--blue:light-dark(#0b5cad,#0c4c8e);--land:light-dark(#e6eff6,#13202c);--ring:light-dark(#9db8cc,#3a5568);--red:light-dark(#b3261e,#ff9d94)}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}header,main{padding:18px max(16px,calc(50vw - 340px))}header{background:var(--blue);color:#fff}h1{font-size:30px;line-height:1.2;margin:0 0 12px}h2{font-size:21px;margin:16px 0 4px}p{margin:0 0 8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}button,.btn{font:inherit;font-weight:600;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;width:100%}header .btn{background:transparent;color:#fff;border-color:#fff}#on{background:#ffd21f;color:#14202b;border-color:#ffd21f}:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}.sub{color:var(--sub);font-size:14px}.bad{color:var(--red);font-weight:600}svg{display:block;width:100%;max-width:420px;margin:0 auto;background:var(--land);border-radius:12px}svg text{font-size:13px;font-weight:600;fill:var(--ink)}ul{list-style:none;margin:0 0 14px;padding:0}li{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}li b{display:block;font-size:17px}li .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:15px}[hidden]{display:none!important}</style></head><body>
+<header><h1>附近換電站</h1><div class="two"><button id="on">開始偵測</button><a class="btn" href="./">路線規劃</a></div></header>
+<main><p id="st" role="status">站點資料載入中…</p><div id="out" hidden><svg id="map" viewBox="-170 -170 340 340" role="img" aria-label="目前位置五公里內的換電站分布"></svg><h2 id="sum"></h2><p class="sub">距離為直線距離，實際里程以 Google 地圖為準。前往前請以 Gogoro Network App 確認營運狀況與滿電電池數。</p><ul id="list"></ul><button id="all" hidden></button></div></main>
+<script>{
+const $=i=>document.getElementById(i),R=5,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rad=Math.PI/180;
+let ST=[],me=null,at=null,id=null,full=false;
+const off=(g,s)=>{const x=(s.q-g.q)*Math.cos(g.p*rad)*111.32,y=(s.p-g.p)*110.95;return{s,x,y,d:Math.hypot(x,y)}};
+const way=o=>['北','東北','東','東南','南','西南','西','西北'][Math.round((Math.atan2(o.x,o.y)/rad+360)/45)%8];
+const dist=d=>d<1?Math.round(d*100)*10+' 公尺':d.toFixed(1)+' 公里';
+const url=s=>'https://www.google.com/maps/dir/?api=1&travelmode=two-wheeler&destination='+encodeURIComponent(s.p+','+s.q);
+const say=(t,b)=>{$('st').className=b?'bad':'sub';$('st').textContent=t};
+function draw(){
+  const a=ST.map(s=>off(me,s)).sort((m,n)=>m.d-n.d),near=a.filter(o=>o.d<=R),L=near.length?near:a.slice(0,1),k=150/R,n=full?L.length:10;
+  $('out').hidden=false;
+  $('sum').textContent=near.length?`5 公里內共 ${near.length} 站`:'5 公里內沒有換電站，以下為最近的一站';
+  $('map').innerHTML=[1,3,5].map(r=>`<circle r="${r*k}" fill="none" stroke="var(--ring)" stroke-width="1.5"/><text x="4" y="${r*k-5}">${r} 公里</text>`).join('')+'<text x="-6" y="-155">北</text>'+near.map((o,i)=>({o,i})).reverse().map(({o,i})=>`<circle cx="${(o.x*k).toFixed(1)}" cy="${(-o.y*k).toFixed(1)}" r="${i<3?8:4.5}" fill="#ffd21f" stroke="#14202b" stroke-width="1.5"/>`+(i<3?`<text x="${(o.x*k).toFixed(1)}" y="${(4-o.y*k).toFixed(1)}" text-anchor="middle" style="font-size:11px;fill:#14202b">${i+1}</text>`:'')).join('')+'<circle r="7" fill="#1677ff" stroke="#fff" stroke-width="3"/>';
+  $('list').innerHTML=L.slice(0,n).map((o,i)=>`<li><div><b>${i+1}. ${esc(o.s.n)}</b><span class="sub">${way(o)}方 ${dist(o.d)}　${o.s.h?'24 小時':'<span class="bad">非 24 小時</span>'}<br>${esc(o.s.a)}</span></div><a class="btn" target="_blank" rel="noopener" href="${esc(url(o.s))}">導航至此</a></li>`).join('');
+  $('all').hidden=L.length<=n;$('all').textContent=`顯示全部 ${L.length} 站`;
+}
+function got({coords:c}){
+  if(id===null)return;
+  me={p:c.latitude,q:c.longitude};const t=new Date().toTimeString().slice(0,8);
+  say(`偵測中，${t} 更新，定位誤差約 ${Math.round(c.accuracy)} 公尺`+(c.accuracy>1000?'。誤差過大，請於 iPhone 設定中開啟「精確位置」':''),c.accuracy>1000);
+  if(at&&off(at,me={...me}).d<.03&&!$('out').hidden)return;
+  at=me;draw();
+}
+function fail(e){
+  if(e.code===1){stop();say('未取得定位權限。請至 iPhone「設定」→「隱私權與安全性」→「定位服務」開啟 Safari 網站的權限，再按「開始偵測」。',true)}
+  else say('暫時無法定位，持續偵測中。請移至空曠處。',true);
+}
+function stop(){if(id!==null)navigator.geolocation.clearWatch(id);id=null;$('on').textContent='開始偵測'}
+function start(){
+  if(!navigator.geolocation)return say('此瀏覽器不支援定位。',true);
+  stop();at=null;say('定位中…');$('on').textContent='停止偵測';id=-1;
+  id=navigator.geolocation.watchPosition(got,fail,{enableHighAccuracy:true,timeout:20000,maximumAge:5000});
+}
+$('on').onclick=()=>{if(!ST.length)return;if(id===null)start();else{stop();say('已停止偵測，以下為最後一次的結果。')}};
+$('all').onclick=()=>{full=true;draw()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id!==null)start()});
+(async()=>{
+  try{const r=await(await caches.open('swap-data')).match('latest.json');if(r){const o=await r.json();if(o.list?.length>=2000)ST=o.list}}catch{}
+  if(!ST.length){const r=await fetch('stations.json');if(!r.ok)throw 0;ST=await r.json()}
+  start();
+})().catch(()=>say('站點資料載入失敗，請連線後重新開啟。',true));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
