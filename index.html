@@ -286,3 +286,4 @@ navigator.storage?.persist?.().catch(()=>{});
 </script>
 </body>
 </html>
+<style>#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#bar .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}body{padding-bottom:86px}</style><div id="bar" hidden></div><script>{const n=document.getElementById('nav'),r=document.getElementById('res'),b=document.getElementById('bar'),f=()=>{const a=n.querySelector('a');b.hidden=r.hidden||!a;b.innerHTML=a?a.outerHTML:''};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});f()}</script>
