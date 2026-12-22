@@ -281,7 +281,7 @@ async function boot(){
 }
 boot().catch(()=>say('站點資料載入失敗，請連線後重新開啟。'));
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-navigator.storage?.persist?.().catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});{const H=[],u=document.createElement('button');u.id='undo';u.hidden=true;u.style.cssText='position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:10;width:auto;max-width:calc(100% - 32px);background:#ffd21f;color:#14202b;border-color:#14202b;box-shadow:0 2px 8px #0006';document.body.append(u);const show=()=>{while(H.length&&!H.at(-1).saved&&H.at(-1).plan!==plan)H.pop();const h=H.at(-1);u.hidden=!h;if(h)u.textContent='復原：'+h.t};$('list').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null)H.push({plan,s:stops.slice(),t:'刪除'+stops[d].n})},true);$('list').addEventListener('change',e=>{const s=BY[e.target.value],c=e.target.dataset.chg;if(s)H.push({plan,s:stops.slice(),t:c!=null?'更換'+stops[c].n:'加入'+s.n})},true);$('saved').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!=null&&e.target.textContent==='確定刪除')H.push({saved:saved.slice(),t:'刪除路線'+saved[i].name})},true);u.onclick=()=>{const h=H.pop();if(h.saved){saved=h.saved;store.set('swap-saved',saved);listSaved()}else{stops=h.s.map(s=>BY[s.id]).filter(Boolean);draw()}show()};const o=new MutationObserver(show);for(const i of['list','saved'])o.observe($(i),{childList:true});o.observe($('res'),{attributes:true})}
 }
 </script>
 </body>
