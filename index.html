@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>換電路線規劃</title>
+<meta name="claude:search" content="電動機車換電路線規劃工具。選擇出發地與目的地後按一個按鈕，自動排入沿途的 Gogoro 換電站，並開啟 Google 地圖導航。可更換、加入、刪除換電站，並儲存常用路線。藍色表單、路線圖與站點順序清單。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="換電路線">
+<meta name="theme-color" content="#0b5cad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e151c);--ink:light-dark(#14202b,#e9f0f6);--sub:light-dark(#50616f,#a5b5c2);--line:light-dark(#d3dce3,#2c3a46);--blue:light-dark(#0b5cad,#0c4c8e);--link:light-dark(#0b5cad,#8cc4ff);--field:light-dark(#fff,#16222d);--red:light-dark(#b3261e,#ff9d94);--land:light-dark(#e6eff6,#13202c);--dot:light-dark(#8fb0c9,#41617a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:22px max(16px,calc(50vw - 460px))}
+h1{font-size:32px;line-height:1.15;margin:0 0 16px}h2{font-size:21px;margin:0 0 10px;line-height:1.3}p{margin:0 0 10px}
+select,input,button,.btn{font:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 12px;width:100%}
+button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff}
+.top label,.top legend{font-size:15px;font-weight:600;display:block;margin-bottom:4px;padding:0}
+.top fieldset{border:0;padding:0;margin:0}
+.ends{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.opts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px 20px;margin-top:14px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;margin-top:18px}
+#go{background:#ffd21f;color:#14202b;border-color:#ffd21f;font-size:19px;min-height:54px}
+#gps{margin-top:8px;background:transparent;color:#fff;border-color:#fff}#gps[aria-pressed=true]{background:#fff;color:#0b5cad}
+#swap{white-space:nowrap;padding:8px 4px;background:transparent;color:#fff;border-color:#fff}
+@media(max-width:640px){.ends{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:1fr 1fr}.opts>:first-child{grid-column:1/-1}}
+</style>
+<header class="band top">
+<h1>換電路線規劃</h1>
+<div class="ends">
+<fieldset><legend>出發地</legend><div class="pair"><select id="fc" aria-label="出發縣市"></select><select id="fd" aria-label="出發鄉鎮市區"></select></div><button id="gps">以目前位置出發（GPS）</button></fieldset>
+<fieldset><legend>目的地</legend><div class="pair"><select id="tc" aria-label="目的縣市"></select><select id="td" aria-label="目的鄉鎮市區"></select></div></fieldset>
+</div>
+<div class="opts">
+<div><label for="addr">目的地詳細地址（選填）</label><input id="addr" autocomplete="off" placeholder="未填則導航至當地公所"></div>
+<div><label for="range">滿電里程（公里）</label><input id="range" type="number" inputmode="numeric" min="20" max="200"></div>
+<div><label for="pct">出發電量（%）</label><input id="pct" type="number" inputmode="numeric" min="25" max="100"></div>
+</div>
+<div class="acts"><button id="go">排入換電站</button><button id="swap">去回對調</button></div>
+</header>
+
+<style>
+#res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;align-items:start}
+#map{width:100%;height:440px;display:block;background:var(--land);border-radius:10px}
+#map text{font-size:14px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:4px}
+#list{list-style:none;margin:14px 0;padding:0}
+#list>li{position:relative;padding:0 0 4px 30px}
+#list>li::before{content:"";position:absolute;left:8px;top:8px;bottom:-8px;width:4px;background:var(--link)}
+#list>li:last-child::before{display:none}
+#list>li::after{content:"";position:absolute;left:2px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--link)}
+#list>li.st::after{background:#ffd21f}
+#list b{font-size:17px;display:block}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}
+.tools>*{min-height:44px;font-size:15px;padding:6px 8px;font-weight:500}
+.leg{padding:8px 0 12px}.leg select{margin-top:4px;font-size:16px;min-height:44px}
+.bad{color:var(--red);font-weight:600}
+#nav{display:grid;gap:8px}#near{margin-bottom:22px}#nearl p{margin:0}#nearl .row{align-items:center}#nav .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}
+@media(max-width:700px){#res{grid-template-columns:minmax(0,1fr)}#map{height:300px}#res>div:first-child{order:2}}
+</style>
+<main class="band">
+<p id="msg" role="status">站點資料載入中…</p>
+<section id="near" hidden><h2>最近的換電站</h2><div id="nearl"></div></section>
+<div id="res" hidden>
+<div><h2>換電站位置示意圖</h2><svg id="map" role="img" aria-label="路線與沿途換電站位置示意圖"></svg><p class="sub">本圖僅標示換電站的位置與順序，虛線並非行駛路線。實際道路與語音導航請按「開啟 Google 地圖導航」。</p></div>
+<div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線。Google 地圖須連線方能規劃路線，請於連線後開啟導航。</p><div id="nav"></div><ol id="list"></ol></div>
+</div>
+</main>
+
+<style>
+.save{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-bottom:8px}
+#saved button:first-child{justify-content:flex-start;text-align:left}
+.notes{border-top:1px solid var(--line)}.notes li{margin-bottom:6px}.notes ul{padding-left:20px;margin:0;max-width:70ch}
+</style>
+<section class="band save">
+<h2>常用路線</h2>
+<div class="row"><input id="name" aria-label="路線名稱" placeholder="路線名稱" autocomplete="off"><button id="keep">儲存</button></div>
+<p class="sub" id="smsg">以相同名稱儲存，即更新原有路線。資料保存於本裝置的瀏覽器。</p>
+<div id="saved"></div>
+</section>
+<section class="band save">
+<h2>站點資料</h2>
+<p>資料日期：<span id="date">–</span>，共 <span id="cnt">–</span> 站</p>
+<div class="row"><p class="sub" id="umsg">連線時每日自動更新一次，離線時使用已保存的資料。</p><button id="upd">立即更新</button></div>
+</section>
+<section class="band notes">
+<h2>使用說明</h2>
+<ul>
+<li>里程以直線距離乘 1.35 估算，並保留 20% 電量；實際里程以 Google 地圖為準。</li>
+<li>使用 GPS 定位時，請將「出發電量」改為目前電量。定位僅於本裝置計算，不會儲存。</li>
+<li>山區、強風、載人或高速行駛會縮短續航，請調低滿電里程。</li>
+<li>跨越中央山脈的路線與實際道路差距大，本工具的站點順序僅供參考，請另行確認。</li>
+<li>出發前請以 Gogoro Network App 確認站點營運狀況與滿電電池數。</li>
+</ul>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=1.35,KEEP=.2,rad=Math.PI/180;
+const km=(a,b)=>{const x=(a.q-b.q)*Math.cos((a.p+b.p)/2*rad),y=a.p-b.p;return Math.hypot(x,y)*111.2*F};
+let gps=null,ST=[],BY={},AREA={},stops=[],plan=null,saved=[];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const DEF={f:['台中市','后里區'],t:['桃園市','龍潭區'],addr:'',range:60,pct:100};
+
+const opt=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+function setArea(k,[c,d]){$(k+'c').innerHTML=opt(Object.keys(AREA),c);$(k+'d').innerHTML=opt(Object.keys(AREA[c]),d)}
+const form=()=>({f:[$('fc').value,$('fd').value],t:[$('tc').value,$('td').value],addr:$('addr').value.trim(),range:+$('range').value,pct:+$('pct').value,gps});
+const start=()=>plan.gps?{...plan.gps,n:'目前位置（'+plan.f.join('')+'）'}:pt(plan.f);
+function fill(s){setArea('f',s.f);setArea('t',s.t);$('addr').value=s.addr||'';$('range').value=s.range;$('pct').value=s.pct}
+const pt=([c,d])=>({...AREA[c][d],n:c+d});
+const office=([c,d])=>c+d+'公所';
+const lim=()=>({full:plan.range*(1-KEEP),first:plan.range*(plan.pct/100-KEEP)});
+
+function solve(){
+  const A=start(),B=pt(plan.t),{full,first}=lim(),D=km(A,B);
+  if(D<=first)return[];
+  const N=ST.filter(s=>km(A,s)+km(s,B)<=D*1.4+20),n=N.length,g=new Float64Array(n),prev=new Int32Array(n).fill(-1),done=new Uint8Array(n);
+  const pen=s=>9+(s.h?0:5);
+  N.forEach((s,i)=>{const d=km(A,s);g[i]=d<=first?d+pen(s):Infinity});
+  let best=Infinity,end=-1;
+  for(;;){
+    let u=-1;for(let i=0;i<n;i++)if(!done[i]&&g[i]<Infinity&&(u<0||g[i]<g[u]))u=i;
+    if(u<0||g[u]>=best)break;done[u]=1;
+    const db=km(N[u],B);if(db<=full&&g[u]+db<best){best=g[u]+db;end=u}
+    for(let v=0;v<n;v++)if(!done[v]){const d=km(N[u],N[v]);if(d<=full){const c=g[u]+d+pen(N[v]);if(c<g[v]){g[v]=c;prev[v]=u}}}
+  }
+  if(end<0)return null;
+  const r=[];for(let i=end;i>=0;i=prev[i])r.unshift(N[i]);return r;
+}
+// 兩點之間可選的換電站：優先列出兩側里程都足夠者
+function between(a,b,la,lb,not){
+  const D=km(a,b),c=ST.filter(s=>!not.includes(s)).map(s=>({s,x:km(a,s),y:km(s,b)}));
+  c.forEach(o=>{o.e=o.x+o.y-D;o.ok=o.x<=la&&o.y<=lb});
+  const k=c.filter(o=>o.ok);
+  return (k.length?k:c).sort((m,n)=>m.e-n.e).slice(0,30).sort((m,n)=>m.x-n.x);
+}
+const url=(to,way)=>'https://www.google.com/maps/dir/?api=1&travelmode=two-wheeler&destination='+encodeURIComponent(to)+(way.length?'&waypoints='+encodeURIComponent(way.join('|')):'');
+const ll=s=>s.p+','+s.q;
+
+function draw(){
+  const A=start(),B=pt(plan.t),P=[A,...stops,B],{full,first}=lim(),dest=plan.addr||office(plan.t);
+  const L=P.slice(1).map((p,i)=>km(P[i],p)),tot=L.reduce((a,b)=>a+b,0),bad=L.some((d,i)=>d>(i?full:first));
+  $('res').hidden=false;
+  $('msg').hidden=!bad;$('msg').innerHTML=bad?'<span class="bad">有路段超過可行駛里程，請於該路段加入換電站，或重新排入。</span>':'';
+  $('sum').textContent=`全程約 ${Math.round(tot)} 公里，換電 ${stops.length} 次`;
+  const seg=[],T=[...stops.map(ll),dest];
+  for(let i=0;i<T.length;i+=4)seg.push([i,T.slice(i,i+4)]);
+  $('nav').innerHTML=seg.map(([i,w],k)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(url(w[w.length-1],w.slice(0,-1)))}">${seg.length>1?`第 ${k+1} 段導航（至${i+w.length===T.length?'目的地':`第 ${i+w.length} 站`}）`:'開啟 Google 地圖導航'}</a>`).join('')+'<p class="sub">依實際道路規劃機車路線，並提供語音導航。</p>'+(seg.length>1?'<p class="sub">Google 地圖單次停靠站有限，故分段導航。抵達後再按下一段。</p>':'');
+  const leg=i=>{const l=i?full:first,over=L[i]>l;return `<div class="leg"><span class="${over?'bad':'sub'}">行駛約 ${Math.round(L[i])} 公里${over?`，超過可行駛的 ${Math.round(l)} 公里`:''}</span><select id="add${i}" data-add="${i}" aria-label="於此路段加入換電站"><option value="">於此路段加入換電站</option>${between(P[i],P[i+1],l,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select></div>`};
+  $('list').innerHTML=`<li><b>${esc(A.n)}</b><span class="sub">出發，電量 ${plan.pct}%；導航由目前位置開始</span>${leg(0)}</li>`+stops.map((s,i)=>`<li class="st"><b>${i+1}. ${esc(s.n)}</b><span class="sub">${esc(s.a)}　${s.h?'24 小時':'<span class="bad">非 24 小時，請確認營業時間</span>'}</span><div class="tools"><select id="chg${i}" data-chg="${i}" aria-label="更換第 ${i+1} 站"><option value="">更換</option>${between(P[i],P[i+2],i?full:first,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select><button data-del="${i}">刪除</button><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>${leg(i+1)}</li>`).join('')+`<li><b>${esc(plan.addr||B.n)}</b><span class="sub">抵達${plan.addr?'':'（'+esc(office(plan.t))+'）'}</span></li>`;
+  map(P);store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)});
+}
+function map(P){
+  const el=$('map'),W=el.clientWidth||340,H=el.clientHeight||300,k=Math.cos(24*rad),m=36;
+  const xs=P.map(p=>p.q*k),ys=P.map(p=>-p.p),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const z=Math.min((W-2*m)/Math.max(x1-x0,.05),(H-2*m)/Math.max(y1-y0,.05)),X=p=>(p.q*k-(x0+x1)/2)*z+W/2,Y=p=>(-p.p-(y0+y1)/2)*z+H/2;
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const dots=ST.map(s=>[X(s),Y(s)]).filter(([x,y])=>x>0&&x<W&&y>0&&y<H).map(([x,y])=>`M${x.toFixed(1)} ${y.toFixed(1)}h0`).join('');
+  el.innerHTML=`<path d="${dots}" stroke="var(--dot)" stroke-width="3.5" stroke-linecap="round"/><polyline points="${P.map(p=>X(p)+','+Y(p)).join(' ')}" fill="none" stroke="var(--link)" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>`+P.map((p,i)=>{const e=i===0||i===P.length-1,r=X(p)>W*.6;return `<circle cx="${X(p)}" cy="${Y(p)}" r="8" fill="${e?'var(--bg)':'#ffd21f'}" stroke="var(--link)" stroke-width="3"/><text x="${X(p)+(r?-14:14)}" y="${Y(p)+5}" text-anchor="${r?'end':'start'}">${e?esc(i?plan.t[1]:plan.gps?'目前位置':plan.f[1]):i}</text>`}).join('');
+}
+const say=t=>{$('msg').hidden=false;$('msg').innerHTML=`<span class="bad">${esc(t)}</span>`;$('res').hidden=true;plan=null};
+function run(scroll){
+  const p=form();
+  if(!(p.range>=20&&p.range<=200))return say('滿電里程請輸入 20 至 200。');
+  if(!(p.pct>=25&&p.pct<=100))return say('出發電量請輸入 25 至 100。');
+  if(!p.gps&&p.f.join()===p.t.join())return say('出發地與目的地相同，請重新選擇。');
+  plan=p;const r=solve();
+  if(!r)return say('以目前的里程設定，找不到可銜接的換電站。請提高滿電里程或出發電量，或改選其他地點。');
+  stops=r;draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
+}
+function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))return run();stops=r;draw()}
+function listSaved(){$('saved').innerHTML=saved.map((s,i)=>`<div class="row"><button data-load="${i}">${esc(s.name)}</button><button data-rm="${i}">刪除</button></div>`).join('')||'<p class="sub">尚無儲存的路線。</p>'}
+
+function setGps(g){
+  gps=g;$('gps').setAttribute('aria-pressed',!!g);$('gps').textContent=g?'重新定位（GPS）':'以目前位置出發（GPS）';$('near').hidden=!g;
+  if(g)$('nearl').innerHTML=ST.map(s=>({s,d:km(g,s)})).sort((a,b)=>a.d-b.d).slice(0,3).map(({s,d})=>`<div class="row"><p><b>${esc(s.n)}</b><br><span class="sub">約 ${d.toFixed(1)} 公里　${s.h?'24 小時':'非 24 小時'}</span></p><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>`).join('');
+}
+$('gps').onclick=()=>{
+  const note=t=>{$('msg').hidden=false;$('msg').innerHTML=`<span class="bad">${esc(t)}</span>`};
+  if(!ST.length)return;if(!navigator.geolocation)return note('此瀏覽器不支援定位，請改以選單選擇出發地。');
+  const b=$('gps');b.disabled=true;b.textContent='定位中…';
+  navigator.geolocation.getCurrentPosition(({coords:c})=>{
+    b.disabled=false;const g={p:c.latitude,q:c.longitude},m=ST.reduce((x,s)=>km(g,s)<km(g,x)?s:x);
+    if(km(g,m)>100){setGps(null);return note('目前位置附近沒有換電站，請改以選單選擇出發地。')}
+    setArea('f',[m.c,m.d]);setGps(g);run();
+  },e=>{b.disabled=false;setGps(gps);note(e.code===1?'未取得定位權限。請至 iPhone「設定」→「隱私權與安全性」→「定位服務」開啟 Safari 網站的權限，或改以選單選擇出發地。':'定位失敗，請移至空曠處再試，或改以選單選擇出發地。')},{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+};
+for(const k of['fc','fd'])$(k).addEventListener('change',()=>setGps(null));
+for(const k of['f','t'])$(k+'c').onchange=e=>{$(k+'d').innerHTML=opt(Object.keys(AREA[e.target.value]))};
+$('td').addEventListener('change',()=>$('addr').value='');$('tc').addEventListener('change',()=>$('addr').value='');
+$('go').onclick=()=>run(true);
+$('swap').onclick=()=>{setGps(null);const p=form();fill({...p,f:p.t,t:p.f,addr:''});run()};
+$('list').onchange=e=>{const s=BY[e.target.value],{add,chg}=e.target.dataset;if(!s)return;if(add!=null)stops.splice(+add,0,s);else stops.splice(+chg,1,s);draw()};
+$('list').onclick=e=>{const d=e.target.dataset.del;if(d!=null){stops.splice(+d,1);draw()}};
+$('keep').onclick=()=>{
+  if(!plan)return $('smsg').textContent='請先完成路線規劃再儲存。';
+  const name=$('name').value.trim()||`${plan.f[1]} → ${plan.t[1]}`,o={...plan,gps:null,name,stops:stops.map(s=>s.id)},i=saved.findIndex(s=>s.name===name);
+  i<0?saved.push(o):saved[i]=o;$('smsg').textContent=store.set('swap-saved',saved)?`已儲存「${name}」。`:'此瀏覽器無法保存資料，關閉頁面後將消失。';$('name').value='';listSaved()};
+$('saved').onclick=e=>{const{load,rm}=e.target.dataset;
+  if(load!=null){if(!has(saved[+load]))return $('smsg').textContent='此路線的地區已無換電站，無法載入。';show(saved[+load]);$('name').value=saved[+load].name;scrollTo(0,0)}
+  if(rm!=null){if(e.target.textContent!=='確定刪除'){e.target.textContent='確定刪除';return}saved.splice(+rm,1);store.set('swap-saved',saved);listSaved()}};
+new ResizeObserver(()=>{if(plan&&!$('res').hidden)map([start(),...stops,pt(plan.t)])}).observe($('map'));
+
+// ---- 站點資料：整理、保存、更新 ----
+const SRC='https://raw.githubusercontent.com/ppap50/gogoro-map/main/stations.json',FIRST='2026-12-22';
+const CO='基隆市 台北市 新北市 桃園市 新竹市 新竹縣 苗栗縣 台中市 彰化縣 南投縣 雲林縣 嘉義市 嘉義縣 台南市 高雄市 屏東縣 宜蘭縣 花蓮縣 台東縣 澎湖縣 金門縣'.split(' ');
+const norm=t=>String(t??'').normalize('NFKC').replace(/臺/g,'台').replace(/巿/g,'市').replace(/\s/g,'');
+function convert(G){
+  const S=new Map();
+  for(const g of G){
+    const name=String(g.name??'').trim(),addr=String(g.address??'').trim(),p=+g.lat,q=+g.lng;
+    if(!name||!g.id||name.includes('測試')||!(p>21&&p<27&&q>117&&q<123))continue;
+    const k=norm(name).replace(/站?[A-Z]$/,'站').replace(/站+$/,'')+'|'+norm(addr).replace(/\(.*/,'');
+    if(!S.has(k))S.set(k,{id:String(g.id).slice(0,8),n:name.replace(/站[A-Z]$/,'站'),a:addr.replace(/\s*[(（].*/,''),p:+p.toFixed(5),q:+q.toFixed(5),h:String(g.availableTime).startsWith('24')?1:0});
+  }
+  const L=[...S.values()],ok=[],bad=[];
+  for(const s of L){
+    const m=norm(s.a).replace(/^\d+/,'').match(new RegExp('^('+CO.join('|')+')(.*)'));let d;
+    if(m){const[,c,t]=m;
+      if(c.endsWith('市')){d=t.match(/^.{1,3}?區/)?.[0];if(!d){const x=t.match(/^(.{2,3}?)[市鄉鎮]/);d=x&&x[1]+'區'}}
+      else d=t.match(/^.{2,3}?[市鄉鎮]/)?.[0].replace('員林鎮','員林市').replace('頭份鎮','頭份市');
+      if(d){s.c=c;s.d=d}}
+    (d?ok:bad).push(s);
+  }
+  for(const s of bad){const m=ok.reduce((x,y)=>km(s,y)<km(s,x)?y:x);s.c=m.c;s.d=m.d}
+  return L.sort((x,y)=>CO.indexOf(x.c)-CO.indexOf(y.c)||(x.d<y.d?-1:x.d>y.d?1:0));
+}
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const roc=d=>{const[y,m,x]=d.split('-');return y-1911+'/'+m+'/'+x};
+function use(d,date){
+  ST=d;BY={};AREA={};
+  for(const s of d){BY[s.id]=s;((AREA[s.c]??={})[s.d]??=[]).push(s)}
+  for(const c in AREA)for(const a in AREA[c]){const l=AREA[c][a],o={p:l.reduce((x,s)=>x+s.p,0)/l.length,q:l.reduce((x,s)=>x+s.q,0)/l.length},m=l.reduce((x,s)=>km(s,o)<km(x,o)?s:x);AREA[c][a]={p:m.p,q:m.q}}
+  $('cnt').textContent=d.length.toLocaleString();$('date').textContent=roc(date);
+}
+const has=s=>s&&AREA[s.f?.[0]]?.[s.f[1]]&&AREA[s.t?.[0]]?.[s.t[1]];
+let busy=false;
+async function update(manual){
+  if(busy)return;busy=true;$('upd').disabled=true;if(manual)$('umsg').textContent='更新中…';
+  const ctl=new AbortController,timer=setTimeout(()=>ctl.abort(),30000);
+  try{
+    const r=await fetch(SRC,{cache:'no-cache',signal:ctl.signal});if(!r.ok)throw 0;
+    const L=convert((await r.json()).data);
+    if(L.length<2000)throw 0; // 資料異常時保留原資料
+    const date=today();
+    let kept=true;try{const c=await caches.open('swap-data');await c.put('latest.json',new Response(JSON.stringify({date,list:L}),{headers:{'content-type':'application/json'}}))}catch{kept=false}
+    const cur=form(),old=stops.slice(),was=plan;use(L,date);
+    let gone=[];
+    if(was&&has(was)){fill(has(cur)?cur:was);plan=was;gone=old.filter(s=>!BY[s.id]).map(s=>s.n);stops=old.filter(s=>BY[s.id]).map(s=>BY[s.id]);draw()}else if(has(cur))fill(cur);else show(DEF);
+    $('umsg').textContent=(kept?'更新完成。':'更新完成，但此瀏覽器無法保存，重新開啟後將恢復原資料。')+(gone.length?`目前路線中的「${gone.join('、')}」已不在名單內，已自動移除，請重新排入。`:'');
+  }catch{if(manual)$('umsg').textContent=navigator.onLine?'更新失敗，已保留原有資料，請稍後再試。':'目前無網路連線，已保留原有資料。'}
+  clearTimeout(timer);busy=false;$('upd').disabled=false;
+}
+$('upd').onclick=()=>update(true);
+const net=()=>$('net').hidden=navigator.onLine;addEventListener('online',()=>{net();auto()});addEventListener('offline',net);net();
+let dataDate=null;const auto=()=>{if(navigator.onLine&&dataDate!==today()){dataDate=today();update(false)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){net();if(ST.length)auto()}});
+async function boot(){
+  let d,date=FIRST;
+  try{const r=await(await caches.open('swap-data')).match('latest.json');if(r){const o=await r.json();if(o.list?.length>=2000){d=o.list;date=o.date}}}catch{}
+  if(!d){const r=await fetch('stations.json');if(!r.ok)throw 0;d=await r.json()}
+  use(d,date);dataDate=date;saved=store.get('swap-saved')||[];listSaved();
+  const last=store.get('swap-last');try{show(has(last)?last:DEF)}catch{show(DEF)}
+  auto();
+}
+boot().catch(()=>say('站點資料載入失敗，請連線後重新開啟。'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script>
+</body>
+</html>
