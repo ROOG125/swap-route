@@ -136,7 +136,7 @@ let X=store.get('swap-road')||{},near1=new Map(),runs=0;
 const node=a=>{if(a.id)return a;const k=a.p+','+a.q;if(!near1.has(k))near1.set(k,ST.reduce((x,s)=>km(a,s)<km(a,x)?s:x));return near1.get(k)};
 const known=(a,b)=>node(a)===node(b)||X[node(a).id]?.[node(b).id]!=null;
 const slow=()=>{const r=[];for(const u in X)for(const v in X[u]){const a=BY[u],b=BY[v],d=X[u][v];if(a&&b&&d>km(a,b)*1.1)r.push([a,b,d],[b,a,d])}return r}; // 山區等繞行路段
-const reach=(a,Z)=>{const n=node(a),o=a===n?0:km(a,n),G=X[n.id]||{},R=Z.map(([u,v,d])=>[v,d-1.5*km(n,u)-2]).filter(x=>x[1]>0);return b=>{const k=node(b);if(k===n)return km(a,b);const e=b===k?0:km(b,k);if(G[k.id]!=null)return o+G[k.id]+e;let d=km(a,b);for(const[w,l]of R)if(l>d)d=Math.max(d,l-1.5*km(k,w));return d}}; // 未查得者以鄰近已知路段推算下限
+const reach=(a,Z)=>{const n=node(a),o=a===n?0:km(a,n),G=X[n.id]||{},R=Z.filter(z=>km(n,z[0])<=8).map(([u,v,d])=>[v,d-1.5*km(n,u)-2]);return b=>{const k=node(b);if(k===n)return km(a,b);const e=b===k?0:km(b,k);if(G[k.id]!=null)return o+G[k.id]+e;let d=km(a,b);for(const[w,l]of R)if(l>d){const z=km(k,w);if(z<=8)d=Math.max(d,l-1.5*z)}return d}}; // 未查得者以鄰近已知路段推算下限
 const rd=(a,b)=>reach(a,slow())(b);
 async function learn(P){
   const Q=P.map(node).filter((n,i,l)=>!i||n!==l[i-1]);let got=false;
@@ -210,7 +210,7 @@ async function run(scroll){
   if(!c&&!p.gps&&p.f.join()===p.t.join())return say('出發地與目的地相同，請重新選擇。');
   plan=p;const my=++runs;$('res').hidden=true;
   for(let i=0;;i++){
-    const w=navigator.onLine?i*.8:20,r=solve(w)||solve(w,false);if(!r)return say('依實際道路里程，找不到可銜接的換電站。請確認滿電里程與出發電量是否正確，或改選其他地點。');
+    const w=navigator.onLine?i*.5:20,r=solve(w)||solve(w,false);if(!r)return say('依實際道路里程，找不到可銜接的換電站。請確認滿電里程與出發電量是否正確，或改選其他地點。');
     stops=r;const P=[start(),...r,goal()];
     if(!navigator.onLine||i>=25||P.every((b,j)=>!j||known(P[j-1],b)))break;
     $('msg').hidden=false;$('msg').textContent=`核對實際道路里程中（第 ${i+1} 次）…`;
