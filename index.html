@@ -101,7 +101,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 <section class="band notes">
 <h2>使用說明</h2>
 <ul>
-<li>里程以直線距離乘 1.35 估算，並保留 20% 電量；實際里程以 Google 地圖為準。</li>
+<li>連線時依實際道路里程排站，離線且未曾查詢之路段以直線距離乘 1.35 估算，並保留 20% 電量；實際里程以 Google 地圖為準。</li>
 <li>目的地範圍較大時，可於 Google 地圖長按該位置，複製座標（例如 24.123456, 120.123456）後貼入，縣市區將自動帶入鄰近地區。</li>
 <li>使用 GPS 定位時，請將「出發電量」改為目前電量。定位不會儲存。</li>
 <li>順向：換電站位於行進方向同側；逆向：位於對側，請依規定迴轉或待轉，切勿逆向行駛。標示依道路資料推測，標示「可能」者較不確定，實際以現場為準。連線判斷時，僅將換電站位置與其周圍之假設點傳送至 OpenStreetMap 道路服務，不含所在位置（道路資料 © OpenStreetMap）。</li>
@@ -131,25 +131,47 @@ const pt=([c,d])=>({...AREA[c][d],n:c+d});
 const office=([c,d])=>c+d+'公所';const coord=t=>{const s=String(t||'').replace(/，/g,','),m=s.match(/(\d{2}\.\d{3,})[,\s]+(1\d{2}\.\d{3,})/),e=s.match(/(\d+)°(\d+)['′](\d+(?:\.\d+)?)["″]N\s*(\d+)°(\d+)['′](\d+(?:\.\d+)?)["″]E/),p=m?+m[1]:e?+e[1]+e[2]/60+e[3]/3600:0,q=m?+m[2]:e?+e[4]+e[5]/60+e[6]/3600:0;return p>21&&p<27&&q>117&&q<123?{p:+p.toFixed(6),q:+q.toFixed(6)}:null},goal=()=>{const c=coord(plan.addr);return c?{...c,n:'指定位置（鄰近'+plan.t.join('')+'）'}:pt(plan.t)};
 const lim=()=>({full:plan.range*(1-KEEP),first:plan.range*(plan.pct/100-KEEP)});
 
-function solve(){
-  const A=start(),B=goal(),{full,first}=lim(),D=km(A,B);
-  if(D<=first)return[];
-  const N=ST.filter(s=>km(A,s)+km(s,B)<=D*1.4+20),n=N.length,g=new Float64Array(n),prev=new Int32Array(n).fill(-1),done=new Uint8Array(n);
+// ---- 實際道路里程：僅查詢換電站之間，不傳送所在位置；查得後保存於手機 ----
+let X=store.get('swap-road')||{},near1=new Map(),runs=0;
+const node=a=>{if(a.id)return a;const k=a.p+','+a.q;if(!near1.has(k))near1.set(k,ST.reduce((x,s)=>km(a,s)<km(a,x)?s:x));return near1.get(k)};
+const known=(a,b)=>node(a)===node(b)||X[node(a).id]?.[node(b).id]!=null;
+const slow=()=>{const r=[];for(const u in X)for(const v in X[u]){const a=BY[u],b=BY[v],d=X[u][v];if(a&&b&&d>km(a,b)*1.1)r.push([a,b,d],[b,a,d])}return r}; // 山區等繞行路段
+const reach=(a,Z)=>{const n=node(a),o=a===n?0:km(a,n),G=X[n.id]||{},R=Z.map(([u,v,d])=>[v,d-1.5*km(n,u)-2]).filter(x=>x[1]>0);return b=>{const k=node(b);if(k===n)return km(a,b);const e=b===k?0:km(b,k);if(G[k.id]!=null)return o+G[k.id]+e;let d=km(a,b);for(const[w,l]of R)if(l>d)d=Math.max(d,l-1.5*km(k,w));return d}}; // 未查得者以鄰近已知路段推算下限
+const rd=(a,b)=>reach(a,slow())(b);
+async function learn(P){
+  const Q=P.map(node).filter((n,i,l)=>!i||n!==l[i-1]);let got=false;
+  for(let i=0;i<Q.length-1;i+=9){
+    const L=Q.slice(i,i+10);if(L.every((n,j)=>!j||known(L[j-1],n)))continue;
+    const c=new AbortController,t=setTimeout(()=>c.abort(),12000);
+    try{
+      const q={locations:L.map(n=>({lat:n.p,lon:n.q})),costing:'motor_scooter',costing_options:{motor_scooter:{use_highways:0,use_tolls:0,use_ferry:0}},directions_type:'none'};
+      const r=await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)),{signal:c.signal});if(!r.ok)throw 0;
+      (await r.json()).trip.legs.forEach((l,j)=>{(X[L[j].id]??={})[L[j+1].id]=+l.summary.length.toFixed(1)});got=true;
+    }finally{clearTimeout(t)}
+    await new Promise(r=>setTimeout(r,1000));
+  }
+  const k=Object.keys(X);for(const x of k.slice(0,Math.max(0,k.length-1500)))delete X[x];
+  if(got)store.set('swap-road',X);return got;
+}
+function solve(try1=0,soft=true){
+  const A=start(),B=goal(),{full,first}=lim(),D=km(A,B),Z=soft?slow():[],fa=reach(A,Z),add=(u,v)=>known(u,v)?0:try1;
+  if(fa(B)<=first)return[];
+  const N=ST.filter(s=>km(A,s)+km(s,B)<=D*1.6+30),n=N.length,g=new Float64Array(n),prev=new Int32Array(n).fill(-1),done=new Uint8Array(n);
   const pen=(s,d,u)=>9+(s.h?0:5)+4*Math.max(0,1-d/10)+2*Math.max(0,km(s,B)-km(u,B)); // 避免過早換電與折返
-  N.forEach((s,i)=>{const d=km(A,s);g[i]=d<=first?d+pen(s,d,A):Infinity});
+  N.forEach((s,i)=>{const d=fa(s);g[i]=d<=first?d+pen(s,d,A)+add(A,s):Infinity});
   let best=Infinity,end=-1;
   for(;;){
     let u=-1;for(let i=0;i<n;i++)if(!done[i]&&g[i]<Infinity&&(u<0||g[i]<g[u]))u=i;
     if(u<0||g[u]>=best)break;done[u]=1;
-    const db=km(N[u],B);if(db<=full&&g[u]+db<best){best=g[u]+db;end=u}
-    for(let v=0;v<n;v++)if(!done[v]){const d=km(N[u],N[v]);if(d<=full){const c=g[u]+d+pen(N[v],d,N[u]);if(c<g[v]){g[v]=c;prev[v]=u}}}
+    const fu=reach(N[u],Z),db=fu(B),dc=db+add(N[u],B);if(db<=full&&g[u]+dc<best){best=g[u]+dc;end=u}
+    for(let v=0;v<n;v++)if(!done[v]){const d=km(N[u],N[v])>full?Infinity:fu(N[v]);if(d<=full){const c=g[u]+d+pen(N[v],d,N[u])+add(N[u],N[v]);if(c<g[v]){g[v]=c;prev[v]=u}}}
   }
   if(end<0)return null;
   const r=[];for(let i=end;i>=0;i=prev[i])r.unshift(N[i]);return r;
 }
 // 兩點之間可選的換電站：優先列出兩側里程都足夠者
 function between(a,b,la,lb,not){
-  const D=km(a,b),c=ST.filter(s=>!not.includes(s)).map(s=>({s,x:km(a,s),y:km(s,b)}));
+  const D=rd(a,b),Z=slow(),fa=reach(a,Z),c=ST.filter(s=>!not.includes(s)).map(s=>({s,e:km(a,s)+km(s,b)})).sort((m,n)=>m.e-n.e).slice(0,80).map(({s})=>({s,x:fa(s),y:reach(s,Z)(b)}));
   c.forEach(o=>{o.e=o.x+o.y-D;o.ok=o.x<=la&&o.y<=lb});
   const k=c.filter(o=>o.ok);
   return (k.length?k:c).sort((m,n)=>m.e-n.e).slice(0,30).sort((m,n)=>m.x-n.x);
@@ -159,9 +181,9 @@ const ll=s=>s.p+','+s.q;
 
 function draw(){
   const A=start(),B=goal(),P=[A,...stops,B],{full,first}=lim(),own=plan.addr&&!coord(plan.addr)&&!/\d+號/.test(plan.addr)&&stops.length,dest=coord(plan.addr)?ll(B):plan.addr?(/^.{2}[市縣]/.test(plan.addr)?'':B.n+' ')+plan.addr:office(plan.t);
-  const L=P.slice(1).map((p,i)=>km(P[i],p)),tot=L.reduce((a,b)=>a+b,0),bad=L.some((d,i)=>d>(i?full:first));
+  const L=P.slice(1).map((p,i)=>rd(P[i],p)),guess=P.slice(1).some((p,i)=>!known(P[i],p)),tot=L.reduce((a,b)=>a+b,0),bad=L.some((d,i)=>d>(i?full:first));
   $('res').hidden=false;
-  $('msg').hidden=!bad;$('msg').innerHTML=bad?'<span class="bad">有路段超過可行駛里程，請於該路段加入換電站，或重新排入。</span>':'';
+  $('msg').hidden=!bad&&!guess;$('msg').innerHTML=(bad?'<span class="bad">有路段超過可行駛里程，請於該路段加入換電站，或重新排入。</span>':'')+(guess?'<span class="bad">部分里程為直線估算，尚未核對實際道路，山區可能相差甚大。請於連線時按「排入換電站」。</span>':'');
   $('sum').textContent=`全程約 ${Math.round(tot)} 公里，換電 ${stops.length} 次`;
   const seg=[],T=[...stops.map(ll),dest],W=own?T.slice(0,-1):T; // 自填目的地另成一段，避免選擇地點時遺失換電站
   for(let i=0;i<W.length;i+=10)seg.push([i,W.slice(i,i+10)]);if(own)seg.push([W.length,[dest]]);
@@ -180,15 +202,22 @@ function map(P){
   el.innerHTML=`<path d="${dots}" stroke="var(--dot)" stroke-width="3.5" stroke-linecap="round"/><polyline points="${P.map(p=>X(p)+','+Y(p)).join(' ')}" fill="none" stroke="var(--link)" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>`+P.map((p,i)=>{const e=i===0||i===P.length-1,r=X(p)>W*.6;return `<circle cx="${X(p)}" cy="${Y(p)}" r="8" fill="${e?'var(--bg)':'#ffd21f'}" stroke="var(--link)" stroke-width="3"/><text x="${X(p)+(r?-14:14)}" y="${Y(p)+5}" text-anchor="${r?'end':'start'}">${e?esc(i?plan.t[1]:plan.gps?'目前位置':plan.f[1]):i}</text>`}).join('');
 }
 const say=t=>{$('msg').hidden=false;$('msg').innerHTML=`<span class="bad">${esc(t)}</span>`;$('res').hidden=true;plan=null};
-function run(scroll){
+async function run(scroll){
   const p=form();
   if(!(p.range>=20&&p.range<=200))return say('滿電里程請輸入 20 至 200。');
   if(!(p.pct>=25&&p.pct<=100))return say('出發電量請輸入 25 至 100。');
   const c=coord(p.addr);if(c){const m=ST.reduce((x,s)=>km(c,s)<km(c,x)?s:x);p.t=[m.c,m.d];setArea('t',p.t)}
   if(!c&&!p.gps&&p.f.join()===p.t.join())return say('出發地與目的地相同，請重新選擇。');
-  plan=p;const r=solve();
-  if(!r)return say('以目前的里程設定，找不到可銜接的換電站。請提高滿電里程或出發電量，或改選其他地點。');
-  stops=r;setStep(null);draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
+  plan=p;const my=++runs;$('res').hidden=true;
+  for(let i=0;;i++){
+    const w=navigator.onLine?i*.8:20,r=solve(w)||solve(w,false);if(!r)return say('依實際道路里程，找不到可銜接的換電站。請確認滿電里程與出發電量是否正確，或改選其他地點。');
+    stops=r;const P=[start(),...r,goal()];
+    if(!navigator.onLine||i>=25||P.every((b,j)=>!j||known(P[j-1],b)))break;
+    $('msg').hidden=false;$('msg').textContent=`核對實際道路里程中（第 ${i+1} 次）…`;
+    try{await learn(P)}catch{break}
+    if(my!==runs||plan!==p)return;
+  }
+  setStep(null);draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
 }
 let stepMem=null;const setStep=v=>{stepMem=v;store.set('swap-step',v)}; // 導航進度，保留 12 小時
 document.addEventListener('click',e=>{const m=e.target.dataset.net;if(m&&plan){pick=m==='o';draw()}const a=e.target.closest('[data-step]');if(!a)return;setStep({sig:$('nav').dataset.sig,k:+a.dataset.step,t:Date.now()});setTimeout(()=>{if(plan)draw()},a.href?800:0)});
@@ -218,7 +247,7 @@ $('gps').onclick=()=>{
 for(const k of['fc','fd'])$(k).addEventListener('change',()=>setGps(null));
 for(const k of['f','t'])$(k+'c').onchange=e=>{$(k+'d').innerHTML=opt(Object.keys(AREA[e.target.value]))};
 $('td').addEventListener('change',()=>$('addr').value='');$('tc').addEventListener('change',()=>$('addr').value='');
-$('go').onclick=()=>{const b=$('go'),end=()=>{b.disabled=false;b.textContent='排入換電站';run(true)};if(!ST.length||!navigator.geolocation)return run(true);b.disabled=true;b.textContent='定位中…';navigator.geolocation.getCurrentPosition(({coords:c})=>{const g={p:c.latitude,q:c.longitude};setGps(km(g,pt(form().f))<=27?g:null);end()},end,{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}; // 人在出發地附近時，以實際位置起算
+$('go').onclick=()=>{const b=$('go'),end=async()=>{b.textContent='排站中…';try{await run(true)}finally{b.disabled=false;b.textContent='排入換電站'}};if(!ST.length||!navigator.geolocation)return run(true);b.disabled=true;b.textContent='定位中…';navigator.geolocation.getCurrentPosition(({coords:c})=>{const g={p:c.latitude,q:c.longitude};setGps(km(g,pt(form().f))<=27?g:null);end()},end,{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}; // 人在出發地附近時，以實際位置起算
 $('swap').onclick=()=>{setGps(null);const p=form();fill({...p,f:p.t,t:p.f,addr:''});run()};
 $('list').onchange=e=>{const s=BY[e.target.value],{add,chg}=e.target.dataset;if(!s)return;if(add!=null)stops.splice(+add,0,s);else stops.splice(+chg,1,s);draw()};
 $('list').onclick=e=>{const d=e.target.dataset.del;if(d!=null){stops.splice(+d,1);draw()}};
@@ -258,7 +287,7 @@ function convert(G){
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const roc=d=>{const[y,m,x]=d.split('-');return y-1911+'/'+m+'/'+x};
 function use(d,date){
-  ST=d;BY={};AREA={};
+  ST=d;BY={};AREA={};near1.clear();
   for(const s of d){BY[s.id]=s;((AREA[s.c]??={})[s.d]??=[]).push(s)}
   for(const c in AREA)for(const a in AREA[c]){const l=AREA[c][a],o={p:l.reduce((x,s)=>x+s.p,0)/l.length,q:l.reduce((x,s)=>x+s.q,0)/l.length},m=l.reduce((x,s)=>km(s,o)<km(x,o)?s:x);AREA[c][a]={p:m.p,q:m.q}}
   $('cnt').textContent=d.length.toLocaleString();$('date').textContent=roc(date);
@@ -306,8 +335,8 @@ const tag=t=>`<span class="side" style="display:inline-block;margin-left:8px;pad
 const paint=()=>{if(!plan||!stops.length)return;const o=C[key()];document.querySelectorAll('#list .st>b').forEach((b,i)=>{b.querySelector('.side')?.remove();const s=stops[i],v=i?W[leg(i)]||o?.[i]:plan.gps?look(plan.gps,s):'none';if(v)b.insertAdjacentHTML('beforeend',tag(T[v]))})};
 const ask=async L=>{const ctl=new AbortController,tm=setTimeout(()=>ctl.abort(),12000);try{const q={locations:L.map(([a,b])=>({lat:+(+a).toFixed(5),lon:+(+b).toFixed(5)})),costing:'motor_scooter',costing_options:{motor_scooter:{use_highways:0,use_tolls:0}},directions_type:'maneuvers'},r=await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)),{signal:ctl.signal});if(!r.ok)throw 0;return(await r.json()).trip.legs}finally{clearTimeout(tm)}}; // 單次至多 10 點
 const trim=(o,m)=>{const k=Object.keys(o);for(const x of k.slice(0,Math.max(0,k.length-m)))delete o[x]};
-let job=0;const work=async()=>{const my=++job,go=()=>my===job&&plan&&navigator.onLine;await pause(900);if(!go())return;const Q=stops.slice(),k=key();
-  try{if(Q.length>1&&!C[k]){const v=['none'];for(let i=0;i<Q.length-1;i+=9){const part=Q.slice(i,i+10),l=await ask(part.map(s=>[s.p,s.q]));part.slice(1).forEach((s,j)=>v.push(n(side(l[j],s))));await pause(1100)}C[k]=v;trim(C,40);store.set('swap-way3',C);paint()}
+let job=0;const work=async()=>{const my=++job,go=()=>my===job&&plan&&navigator.onLine;await pause(900);if(!go())return;if($('res').hidden)return;const Q=stops.slice(),k=key();
+  try{if(await learn([start(),...Q,goal()])){if(my===job&&plan)draw();return}if(Q.length>1&&!C[k]){const v=['none'];for(let i=0;i<Q.length-1;i+=9){const part=Q.slice(i,i+10),l=await ask(part.map(s=>[s.p,s.q]));part.slice(1).forEach((s,j)=>v.push(n(side(l[j],s))));await pause(1100)}C[k]=v;trim(C,40);store.set('swap-way3',C);paint()}
   for(const s of Q){if(E[at(s)])continue;const e=[[],[]],c=Math.cos(s.p*rad);for(const[x,d]of[[0,3],[1,1]])for(const h of[0,4]){if(!go())return;const l=await ask([0,1,2,3].flatMap(i=>{const a=(h+i)*Math.PI/4;return[[s.p+d/110.95*Math.cos(a),s.q+d/111.32/c*Math.sin(a)],[s.p,s.q]]}));for(const i of[0,2,4,6])e[x].push(side(l[i],s));await pause(1100)}E[at(s)]=e;trim(E,400);store.set('swap-eight',E);paint()}}catch{}};
 // ---- 接近換電站：約 2 公里內，依實際來向判斷並保存；僅於本頁顯示時定位 ----
 const box=document.createElement('div');box.id='soon';box.hidden=true;box.setAttribute('role','status');box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:11;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;color:#fff;box-shadow:0 2px 10px #0006';document.body.append(box);
