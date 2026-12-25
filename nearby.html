@@ -9,7 +9,7 @@ const off=(g,s)=>{const x=(s.q-g.q)*Math.cos(g.p*rad)*111.32,y=(s.p-g.p)*110.95;
 const ang=o=>(Math.atan2(o.x,o.y)/rad+360)%360,rel=o=>(ang(o)-dir+540)%360-180;
 const way=o=>dir===null?['北','東北','東','東南','南','西南','西','西北'][Math.round(ang(o)/45)%8]+'方':['前方','右前方','右方','右後方','後方','左後方','左方','左前方'][Math.round((rel(o)+360)/45)%8];
 const dist=d=>d<1?Math.round(d*100)*10+' 公尺':d.toFixed(1)+' 公里';
-const url=s=>'https://www.google.com/maps/dir/?api=1&travelmode=two-wheeler&destination='+encodeURIComponent(s.p+','+s.q);
+const url=s=>!navigator.onLine?'https://osmand.net/map/navigate?end='+s.p+','+s.q+'&profile=moped':'https://www.google.com/maps/dir/?api=1&travelmode=two-wheeler&destination='+encodeURIComponent(s.p+','+s.q);
 const say=(t,b)=>{$('st').className=b?'bad':'sub';$('st').textContent=t};
 $('sum').insertAdjacentHTML('beforebegin','<button id="fw" style="margin-top:14px" hidden></button>');
 $('fw').onclick=()=>{front=!front;full=false;draw()};
