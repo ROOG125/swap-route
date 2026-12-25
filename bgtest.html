@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>背景語音測試</title>
+<style>body{margin:0;padding:24px 18px;font:19px/1.6 "PingFang TC",sans-serif;color:#14202b;background:#fff}h1{font-size:28px;margin:0 0 12px}button{width:100%;min-height:64px;font:600 22px "PingFang TC",sans-serif;color:#fff;background:#0b5cad;border:0;border-radius:10px}#r{margin-top:18px;padding:14px;border:2px solid #d3dce3;border-radius:10px;white-space:pre-line}</style>
+<h1>背景語音測試</h1><button id="b">開始測試</button><div id="r" role="status">按下後請允許使用位置。</div>
+<script>
+const $=i=>document.getElementById(i),say=t=>$('r').textContent=t;let on=0,h=0,bg=0,tick=0,fix=0,err=0,fresh=0,spoke=0,ring=0,last=0;
+const wav=f=>{const n=8000,s=f?1:4,N=n*s,b=new DataView(new ArrayBuffer(44+N*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+N*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,n,true);b.setUint32(28,n*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,N*2,true);for(let i=0;i<N;i++)b.setInt16(44+i*2,f?Math.sin(i/n*6.283*(i<N/2?880:660))*12000*(1-i%(N/2)/(N/2)):Math.sin(i/n*6.283*60)*30,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+const bed=new Audio(wav(0)),bell=new Audio(wav(1));bed.loop=true;
+const ok=p=>{const t=Date.now();if(document.hidden&&p.timestamp>last){fix++;fresh=1}last=Math.max(last,p.timestamp)},no=()=>{if(document.hidden)err++};
+$('b').onclick=async()=>{if(on)return;on=1;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+bell.play().catch(()=>{});try{await bed.play()}catch{}
+try{const u=new SpeechSynthesisUtterance('測試開始');u.lang='zh-TW';speechSynthesis.speak(u)}catch{}
+navigator.geolocation.watchPosition(ok,no,{enableHighAccuracy:true,maximumAge:0});
+setInterval(()=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,maximumAge:0,timeout:4000}),5000);
+setInterval(()=>{if(!document.hidden)return;tick++;if(tick%10===0&&fresh){fresh=0;bell.currentTime=0;bell.play().then(()=>ring++).catch(()=>{});try{const u=new SpeechSynthesisUtterance('收到位置');u.lang='zh-TW';u.onend=()=>spoke++;speechSynthesis.speak(u)}catch{}}},1000);
+$('b').textContent='測試中';say('請切換到 Google 地圖，停留 1 分鐘，再回到本頁。')};
+document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden){h=Date.now();tick=fix=err=spoke=ring=fresh=0;return}bg=Math.round((Date.now()-h)/1000);setTimeout(()=>say(bg<40?`只離開 ${bg} 秒，請再到 Google 地圖停留 1 分鐘。`:`結果：${fix>=3&&ring?'可行':fix>=3?'位置可行，聲音不可行':tick>bg/2?'聲音可行，位置不可行':'不可行'}\n離開 ${bg} 秒\n背景執行 ${tick} 秒\n收到位置 ${fix} 次（失敗 ${err} 次）\n鈴聲 ${ring} 次\n語音 ${spoke} 次\n請截圖回傳。`),300)});
+</script></html>
