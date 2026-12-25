@@ -78,7 +78,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 <section id="near" hidden><h2 id="nearh"></h2><div id="nearl"></div></section>
 <div id="res" hidden>
 <div><h2>換電站位置示意圖</h2><svg id="map" role="img" aria-label="路線與沿途換電站位置示意圖"></svg><p class="sub">本圖僅標示換電站的位置與順序，虛線並非行駛路線。實際道路與語音導航請按導航按鈕。</p></div>
-<div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線，已改用離線導航。須事先安裝 OsmAnd，並下載台灣地圖。</p><div id="late" role="status" hidden style="border:2px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:10px"></div><div id="nav"></div><ol id="list"></ol></div>
+<div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線，已改用離線導航。須事先安裝 OsmAnd，並下載台灣地圖。</p><div id="late" role="status" hidden style="border:2px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:10px"></div><div id="nav"></div><div id="brg" style="margin:8px 0 14px"></div><ol id="list"></ol></div>
 </div>
 </main>
 
@@ -109,7 +109,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 <li>接近換電站自動判斷：開啟本頁時將自動定位，距下一站約 2 公里內，即依實際來向顯示順向或逆向，並保存於手機。使用 Google 地圖導航期間，本頁無法於背景執行，請返回本頁查看，並於停車時操作。</li>
 <li>離線導航：無網路連線時，導航按鈕自動改為開啟 OsmAnd；恢復連線後改回 Google 地圖，亦可自行切換。OsmAnd 須事先下載台灣地圖，並於「設定」→「應用程式設定檔」開啟速克達圖示之機車、關閉打檔車圖示之機車，以免行經國道及快速道路。</li>
 <li>換電時間自動判斷：部分換電站於 0 點至 6 點暫停換電。排站時依出發時間與道路里程推算各站抵達時間，自動避開屆時暫停之站；未填出發時間者以現在時間計算。途中開啟本頁，將依目前時間與位置重新推算。推算含每站換電 5 分鐘，不含休息與塞車，並提前 15 分鐘視為暫停。</li>
-<li>山區、強風、載人或高速行駛會縮短續航，請調低滿電里程。</li>
+<li>橋樑提醒：依排定路線查詢上橋與橋下之岔路，製成語音提醒檔傳送至 OsmAnd，可於使用 Google 地圖導航時在背景播報。查詢時僅傳送換電站位置與站間路線，不含所在位置；第一站之前以鄰近換電站起算。無岔路之橋樑不提醒，提醒僅供參考，請以現場路牌及標誌為準。</li><li>行車路線紀錄：於 OsmAnd「外掛元件」啟用「旅程錄製」，並於其設定開啟「導航期間自動記錄軌跡」後，OsmAnd 導航期間自動記錄實際行駛路線，可於「我的地點」之「軌跡」查看。</li><li>山區、強風、載人或高速行駛會縮短續航，請調低滿電里程。</li>
 <li>跨越中央山脈的路線與實際道路差距大，本工具的站點順序僅供參考，請另行確認。</li>
 <li>出發前請以 Gogoro Network App 確認站點營運狀況與滿電電池數。</li>
 </ul>
@@ -354,8 +354,8 @@ const tag=t=>`<span class="side" style="display:inline-block;margin-left:8px;pad
 const paint=()=>{if(!plan||!stops.length)return;const o=C[key()];document.querySelectorAll('#list .st>b').forEach((b,i)=>{b.querySelector('.side')?.remove();const s=stops[i],v=i?W[leg(i)]||o?.[i]:plan.gps?look(plan.gps,s):'none';if(v)b.insertAdjacentHTML('beforeend',tag(T[v]))})};
 const ask=async L=>{const ctl=new AbortController,tm=setTimeout(()=>ctl.abort(),12000);try{const q={locations:L.map(([a,b])=>({lat:+(+a).toFixed(5),lon:+(+b).toFixed(5)})),costing:'motor_scooter',costing_options:{motor_scooter:{use_highways:0,use_tolls:0}},directions_type:'maneuvers'},r=await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)),{signal:ctl.signal});if(!r.ok)throw 0;return(await r.json()).trip.legs}finally{clearTimeout(tm)}}; // 單次至多 10 點
 const trim=(o,m)=>{const k=Object.keys(o);for(const x of k.slice(0,Math.max(0,k.length-m)))delete o[x]};
-let job=0;const work=async()=>{const my=++job,go=()=>my===job&&plan&&navigator.onLine;await pause(900);if(!go())return;if($('res').hidden)return;const Q=stops.slice(),k=key();
-  try{if(await learn([start(),...Q,goal()])){if(my===job&&plan)draw();return}if(Q.length>1&&!C[k]){const v=['none'];for(let i=0;i<Q.length-1;i+=9){const part=Q.slice(i,i+10),l=await ask(part.map(s=>[s.p,s.q]));part.slice(1).forEach((s,j)=>v.push(n(side(l[j],s))));await pause(1100)}C[k]=v;trim(C,40);store.set('swap-way3',C);paint()}
+let job=0;const work=async()=>{const my=++job,go=()=>my===job&&plan&&navigator.onLine&&!window.swap?.busy;window.learning=my;try{await look8(my,go)}catch{}finally{if(learning===my)learning=0}},look8=async(my,go)=>{await pause(900);if(!go())return;if($('res').hidden)return;const Q=stops.slice(),k=key();
+  try{if(await learn([start(),...Q,goal()])){if(my===job&&plan)draw();return}if(learning===my)learning=0;if(Q.length>1&&!C[k]){const v=['none'];for(let i=0;i<Q.length-1;i+=9){const part=Q.slice(i,i+10),l=await ask(part.map(s=>[s.p,s.q]));part.slice(1).forEach((s,j)=>v.push(n(side(l[j],s))));await pause(1100)}C[k]=v;trim(C,40);store.set('swap-way3',C);paint()}
   for(const s of Q){if(E[at(s)])continue;const e=[[],[]],c=Math.cos(s.p*rad);for(const[x,d]of[[0,3],[1,1]])for(const h of[0,4]){if(!go())return;const l=await ask([0,1,2,3].flatMap(i=>{const a=(h+i)*Math.PI/4;return[[s.p+d/110.95*Math.cos(a),s.q+d/111.32/c*Math.sin(a)],[s.p,s.q]]}));for(const i of[0,2,4,6])e[x].push(side(l[i],s));await pause(1100)}E[at(s)]=e;trim(E,400);store.set('swap-eight',E);paint()}}catch{}};
 // ---- 接近換電站：約 2 公里內，依實際來向判斷並保存；僅於本頁顯示時定位 ----
 const box=document.createElement('div');box.id='soon';box.hidden=true;box.setAttribute('role','status');box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:11;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;color:#fff;box-shadow:0 2px 10px #0006';document.body.append(box);
@@ -370,9 +370,9 @@ const ride=async()=>{clearTimeout(clock);if(document.hidden||busy2||!navigator.g
       box.style.background=t[1];box.innerHTML=`<div style="font-size:15px">接近第 ${a.i+1} 站，約 ${a.d<1?Math.max(50,Math.round(a.d*20)*50)+' 公尺':a.d.toFixed(1)+' 公里'}</div><div style="font-size:26px;font-weight:700;line-height:1.35">${t[0]}${v==='none'?'':`，換電站在${r?'右':'左'}側`}</div><div style="font-size:15px">${esc(a.s.n)}</div>`;box.hidden=false}else box.hidden=true}
   if(!document.hidden)clock=setTimeout(ride,wait*1000)};
 document.addEventListener('visibilitychange',()=>{clearTimeout(clock);if(document.hidden)box.hidden=true;else{ride.d=0;ride()}});
-new MutationObserver(()=>{paint();work();clearTimeout(clock);clock=setTimeout(ride,1500)}).observe($('list'),{childList:true});addEventListener('online',work)}
+new MutationObserver(()=>{paint();work();clearTimeout(clock);clock=setTimeout(ride,1500)}).observe($('list'),{childList:true});addEventListener('online',work);addEventListener('swap-work',work)}window.swap={store,$,start,goal,node,rad,esc,get plan(){return plan},get stops(){return stops},busy:false,get doing(){return window.learning>0||$('go').disabled}};
 }
 </script>
 </body>
 </html>
-<style>#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#bar .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}#bar.many{display:flex;gap:8px;overflow-x:auto}#bar.many .btn{flex:1 0 45%;font-size:15px;line-height:1.3}body{padding-bottom:86px}</style><div id="bar" hidden></div><script>{const n=document.getElementById('nav'),r=document.getElementById('res'),b=document.getElementById('bar'),f=()=>{const a=[...n.querySelectorAll('a')];b.hidden=r.hidden||!a.length;b.className=a.length>1?'many':'';b.innerHTML=a.map(x=>x.outerHTML).join('')};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});f()}</script>
+<style>#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#bar .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}#bar.many{display:flex;gap:8px;overflow-x:auto}#bar.many .btn{flex:1 0 45%;font-size:15px;line-height:1.3}body{padding-bottom:86px}</style><div id="bar" hidden></div><script>{const n=document.getElementById('nav'),r=document.getElementById('res'),b=document.getElementById('bar'),f=()=>{const a=[...n.querySelectorAll('a')];b.hidden=r.hidden||!a.length;b.className=a.length>1?'many':'';b.innerHTML=a.map(x=>x.outerHTML).join('')};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});f()}</script><script src="bridge.js"></script>
