@@ -38,10 +38,12 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 #go{background:#ffd21f;color:#14202b;border-color:#ffd21f;font-size:19px;min-height:54px}
 #gps{margin-top:8px;background:transparent;color:#fff;border-color:#fff}#gps[aria-pressed=true]{background:#fff;color:#0b5cad}
 #swap{white-space:nowrap;padding:8px 4px;background:transparent;color:#fff;border-color:#fff}
+#quick{margin:0 0 14px}#quick b{display:block;font-size:15px;margin-bottom:6px}#quick div{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:-2px}#quick button{width:auto;flex:none;max-width:80vw;background:#ffd21f;color:#14202b;border-color:#ffd21f;padding:8px 16px}
+@media(max-width:640px){.top{padding-top:14px;padding-bottom:16px}.top h1{font-size:26px;margin-bottom:10px}#quick{margin-bottom:8px}.top a.btn{margin-bottom:10px!important}.opts,.opts~div{margin-top:10px!important}}
 @media(max-width:640px){.ends{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:1fr 1fr}.opts>:first-child{grid-column:1/-1}}
 </style>
 <header class="band top">
-<h1>換電路線規劃</h1><a class="btn" href="nearby.html" style="background:#fff;color:#0b5cad;margin-bottom:16px">偵測附近 5 公里換電站（GPS）</a>
+<h1>換電路線規劃</h1><nav id="quick" aria-label="常用路線" hidden></nav><a class="btn" href="nearby.html" style="background:#fff;color:#0b5cad;margin-bottom:16px">偵測附近 5 公里換電站（GPS）</a>
 <div class="ends">
 <fieldset><legend>出發地</legend><div class="pair"><select id="fc" aria-label="出發縣市"></select><select id="fd" aria-label="出發鄉鎮市區"></select></div><button id="gps">以目前位置出發（GPS）</button></fieldset>
 <fieldset><legend>目的地</legend><div class="pair"><select id="tc" aria-label="目的縣市"></select><select id="td" aria-label="目的鄉鎮市區"></select></div></fieldset>
@@ -68,7 +70,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 #list b{font-size:17px;display:block}
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}
 .tools>*{min-height:44px;font-size:15px;padding:6px 8px;font-weight:500}
-.leg{padding:8px 0 12px}.leg select{margin-top:4px;font-size:16px;min-height:44px}
+#list:not(.edit) .leg select,#list:not(.edit) .tools>:not(a){display:none}#list:not(.edit) .tools{grid-template-columns:1fr}.leg{padding:8px 0 12px}.leg select{margin-top:4px;font-size:16px;min-height:44px}
 .bad{color:var(--red);font-weight:600}
 #nav{display:grid;gap:8px}#near{margin-bottom:22px}#nearl p{margin:0}#nearl .row{align-items:center}#nav .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}
 @media(max-width:700px){#res{grid-template-columns:minmax(0,1fr)}#map{height:300px}#res>div:first-child{order:2}}
@@ -78,7 +80,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 <section id="near" hidden><h2 id="nearh"></h2><div id="nearl"></div></section>
 <div id="res" hidden>
 <div><h2>換電站位置示意圖</h2><svg id="map" role="img" aria-label="路線與沿途換電站位置示意圖"></svg><p class="sub">本圖僅標示換電站的位置與順序，虛線並非行駛路線。實際道路與語音導航請按導航按鈕。</p></div>
-<div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線，已改用離線導航。須事先安裝 OsmAnd，並下載台灣地圖。</p><div id="late" role="status" hidden style="border:2px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:10px"></div><div id="nav"></div><a class="btn" id="try" href="nav.html" style="margin-top:8px">地圖導航（試用）</a><style>#net:not([hidden])~#try{display:none}</style><div id="brg" style="margin:8px 0 14px"></div><ol id="list"></ol></div>
+<div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線，已改用離線導航。須事先安裝 OsmAnd，並下載台灣地圖。</p><div id="late" role="status" hidden style="border:2px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:10px"></div><div id="nav"></div><a class="btn" id="try" href="nav.html" style="margin-top:8px">地圖導航（試用）</a><style>#net:not([hidden])~#try{display:none}</style><div id="brg" style="margin:8px 0 14px"></div><button id="edit" aria-expanded="false" aria-controls="list">調整換電站</button><ol id="list"></ol></div>
 </div>
 </main>
 
@@ -86,10 +88,10 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 .save{border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-bottom:8px}
 #saved button:first-child{justify-content:flex-start;text-align:left}
-.notes{border-top:1px solid var(--line)}.notes li{margin-bottom:6px}.notes ul{padding-left:20px;margin:0;max-width:70ch}
+.notes{border-top:1px solid var(--line)}.notes summary{font-size:21px;font-weight:700;min-height:46px;padding:8px 0;cursor:pointer}.notes[class] ul{margin-top:8px}.notes li{margin-bottom:6px}.notes ul{padding-left:20px;margin:0;max-width:70ch}
 </style>
 <section class="band save">
-<h2>常用路線</h2>
+<h2>儲存與管理常用路線</h2>
 <div class="row"><input id="name" aria-label="路線名稱" placeholder="路線名稱" autocomplete="off"><button id="keep">儲存</button></div>
 <p class="sub" id="smsg">以相同名稱儲存，即更新原有路線。資料保存於本裝置的瀏覽器。</p>
 <div id="saved"></div>
@@ -100,7 +102,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 <div class="row"><p class="sub" id="umsg">連線時每日自動更新一次，離線時使用已保存的資料。</p><button id="upd">立即更新</button></div>
 </section>
 <section class="band notes">
-<h2>使用說明</h2>
+<details><summary>使用說明</summary>
 <ul>
 <li>連線時依實際道路里程排站，離線且未曾查詢之路段以直線距離乘 1.35 估算，並保留 20% 電量；實際里程以 Google 地圖為準。</li>
 <li>目的地範圍較大時，可於 Google 地圖長按該位置，複製座標（例如 24.123456, 120.123456）後貼入，縣市區將自動帶入鄰近地區。</li>
@@ -112,7 +114,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 <li>橋樑提醒：依排定路線查詢上橋與橋下之岔路，製成語音提醒檔傳送至 OsmAnd，可於使用 Google 地圖導航時在背景播報。查詢時僅傳送換電站位置與站間路線，不含所在位置；第一站之前以鄰近換電站起算。無岔路之橋樑不提醒，提醒僅供參考，請以現場路牌及標誌為準。</li><li>行車路線紀錄：於 OsmAnd「外掛元件」啟用「旅程錄製」，並於其設定開啟「導航期間自動記錄軌跡」後，OsmAnd 導航期間自動記錄實際行駛路線，可於「我的地點」之「軌跡」查看。</li><li>山區、強風、載人或高速行駛會縮短續航，請調低滿電里程。</li>
 <li>跨越中央山脈的路線與實際道路差距大，本工具的站點順序僅供參考，請另行確認。</li>
 <li>出發前請以 Gogoro Network App 確認站點營運狀況與滿電電池數。</li>
-</ul>
+</ul></details>
 </section>
 
 <script>
@@ -208,7 +210,7 @@ function draw(){
   $('nav').dataset.sig=sig;$('nav').innerHTML=far()?`<a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(B),stops.map(ll)))}">開啟離線導航（OsmAnd）</a><p class="sub">已帶入全部換電站。請確認交通工具為速克達圖示；途中改用時，請先刪除已經過的換電站。${coord(plan.addr)?'':`離線時無法查詢地名，終點為${esc(plan.t[1])}中心附近。`}</p>${L.some(d=>d>80)?'<p class="bad">有路段超過 80 公里，離線導航可能無法計算，請於該路段加入換電站。</p>':''}<button data-net="g">改用 Google 地圖導航</button>`:`<a class="btn" target="_blank" rel="noopener"${more?` data-step="${k+1}"`:''} href="${esc(url(sw[sw.length-1],sw.slice(0,-1)))}">${k?`繼續導航至${to}`:'開啟 Google 地圖導航'}</a>`+(more?`<p class="sub">將導航至${to}。換電完成後返回本頁，再按同一按鈕即可繼續。</p>`:'<p class="sub">依實際道路規劃機車路線，並提供語音導航。</p>')+(k?`<button data-step="${k-1}">返回上一段導航</button>`:'')+'<button data-net="o">改用離線導航</button>';
   const leg=i=>{const l=i?full:first,over=L[i]>l;return `<div class="leg"><span class="${over?'bad':'sub'}">行駛約 ${Math.round(L[i])} 公里${over?`，超過可行駛的 ${Math.round(l)} 公里`:''}</span><select id="add${i}" data-add="${i}" aria-label="於此路段加入換電站"><option value="">於此路段加入換電站</option>${between(P[i],P[i+1],l,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select></div>`};
   $('list').innerHTML=`<li><b>${esc(A.n)}</b><span class="sub">出發，電量 ${plan.pct}%；導航由目前位置開始</span>${plan.gps||!stops.length?'':`<span class="sub" style="display:block">尚未取得目前位置，里程暫以${esc(plan.f[1])}中心估算，第一站方向未定。請於出發地按「排入換電站」。</span>`}${leg(0)}</li>`+stops.map((s,i)=>`<li class="st"><b>${i+1}. ${esc(s.n)}</b><span class="sub" style="display:block">${esc(s.a)}</span><span class="sub" data-eta="${i}"></span><div class="tools"><select id="chg${i}" data-chg="${i}" aria-label="更換第 ${i+1} 站"><option value="">更換</option>${between(P[i],P[i+2],i?full:first,full,stops).map(o=>`<option value="${esc(o.s.id)}">${esc(o.s.n)}（約 ${Math.round(o.x)} 公里處）</option>`).join('')}</select><button data-del="${i}">刪除</button><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>${leg(i+1)}</li>`).join('')+`<li><b>${esc(coord(plan.addr)?B.n:plan.addr||B.n)}</b><span class="sub">抵達${plan.addr?'':'（'+esc(office(plan.t))+'）'}</span><span class="sub" style="display:block" data-eta="end"></span></li>`;times();
-  nearby();map(P);store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)});
+  if(bad)edit(1);nearby();map(P);store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)});
 }
 function map(P){
   const el=$('map'),W=el.clientWidth||340,H=el.clientHeight||300,k=Math.cos(24*rad),m=36;
@@ -234,7 +236,7 @@ async function run(scroll){
     try{await learn(P)}catch{break}
     if(my!==runs||plan!==p)return;
   }
-  setStep(null);plan.v=navigator.onLine?2:1;plan.nite=dark()?1:0;draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
+  edit(0);setStep(null);plan.v=navigator.onLine?2:1;plan.nite=dark()?1:0;draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
 }
 let stepMem=null;const setStep=v=>{stepMem=v;store.set('swap-step',v)}; // 導航進度，保留 12 小時
 $('at').addEventListener('change',()=>{if(plan){Object.assign(plan,depart(),{stuck:false});times();store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)})}});
@@ -242,7 +244,7 @@ document.addEventListener('click',e=>{const g=e.target.dataset.again;if(g)$(g===
 document.addEventListener('click',e=>{const m=e.target.dataset.net;if(m&&plan){pick=m==='o';draw()}const a=e.target.closest('[data-step]');if(!a)return;setStep({sig:$('nav').dataset.sig,k:+a.dataset.step,t:Date.now()});setTimeout(()=>{if(plan)draw()},a.href?800:0)});
 function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))run();else if((s.v||0)<(navigator.onLine?2:1)){stops=r;if(store.get('swap-gps'))return $('go').click();run()}else{plan.v=s.v;plan.nite=s.nite;stops=r;draw()}relocate()} // 舊版或離線時排定的路線，載入時自動重新排站
 function relocate(){const w=plan;if(w&&store.get('swap-gps')&&navigator.geolocation)navigator.geolocation.getCurrentPosition(({coords:c})=>{const g={p:c.latitude,q:c.longitude};if(plan!==w||w.gps||km(g,pt(w.f))>27)return;setGps(g);w.gps=g;draw()},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})} // 載入既有路線時，改以實際位置起算
-function listSaved(){$('saved').innerHTML=saved.map((s,i)=>`<div class="row"><button data-load="${i}">${esc(s.name)}</button><button data-rm="${i}">刪除</button></div>`).join('')||'<p class="sub">尚無儲存的路線。</p>'}
+function listSaved(){$('quick').hidden=!saved.length;$('quick').innerHTML='<b>常用路線</b><div>'+saved.map((s,i)=>`<button data-q="${i}">${esc(s.name)}</button>`).join('')+'</div>';$('saved').innerHTML=saved.map((s,i)=>`<div class="row"><button data-load="${i}">${esc(s.name)}</button><button data-rm="${i}">刪除</button></div>`).join('')||'<p class="sub">尚無儲存的路線。</p>'}
 
 // 目前位置至目的地之間的換電站，排除反方向者
 function nearby(){
@@ -270,10 +272,13 @@ $('go').onclick=()=>{const b=$('go'),end=async()=>{b.textContent='排站中…';
 $('swap').onclick=()=>{setGps(null);const p=form();fill({...p,f:p.t,t:p.f,addr:''});run()};
 $('list').onchange=e=>{const s=BY[e.target.value],{add,chg}=e.target.dataset;if(!s)return;if(add!=null)stops.splice(+add,0,s);else stops.splice(+chg,1,s);plan.v=2;draw()};
 $('list').onclick=e=>{const d=e.target.dataset.del;if(d!=null){stops.splice(+d,1);plan.v=2;draw()}};
+const edit=v=>{$('list').classList.toggle('edit',!!v);$('edit').textContent=v?'完成調整':'調整換電站（加入、更換、刪除）';$('edit').setAttribute('aria-expanded',!!v)};edit(0);$('edit').onclick=()=>edit(!$('list').classList.contains('edit'));
 $('keep').onclick=()=>{
   if(!plan)return $('smsg').textContent='請先完成路線規劃再儲存。';
   const name=$('name').value.trim()||`${plan.f[1]} → ${plan.t[1]}`,o={...plan,gps:null,name,stops:stops.map(s=>s.id)},i=saved.findIndex(s=>s.name===name);
   i<0?saved.push(o):saved[i]=o;$('smsg').textContent=store.set('swap-saved',saved)?`已儲存「${name}」。`:'此瀏覽器無法保存資料，關閉頁面後將消失。';$('name').value='';listSaved()};
+$('quick').onclick=e=>{const i=e.target.dataset.q;if(i==null)return;if(!has(saved[+i]))return say('此路線的地區已無換電站，無法載入。');setStep(null);show(saved[+i]);$('pct').closest('.opts').scrollIntoView({block:'start',behavior:'smooth'})}; // 載入後顯示電量欄位
+$('pct').addEventListener('change',()=>{const v=+$('pct').value;if(plan&&v>=25&&v<=100&&v!==+plan.pct)$('go').click()}); // 電量變更後自動重新排站
 $('saved').onclick=e=>{const{load,rm}=e.target.dataset;
   if(load!=null){if(!has(saved[+load]))return $('smsg').textContent='此路線的地區已無換電站，無法載入。';setStep(null);show(saved[+load]);$('name').value=saved[+load].name;scrollTo(0,0)}
   if(rm!=null){if(e.target.textContent!=='確定刪除'){e.target.textContent='確定刪除';return}saved.splice(+rm,1);store.set('swap-saved',saved);listSaved()}};
