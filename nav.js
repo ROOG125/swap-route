@@ -1,0 +1,80 @@
+// 換電導航（試用）：讀取已排定之換電路線，提供地圖導航、岔路放大圖及語音
+{const rad=Math.PI/180,$=i=>document.getElementById(i),V='https://valhalla1.openstreetmap.de/',wait=t=>new Promise(r=>setTimeout(r,t)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const dec=s=>{let i=0,a=0,b=0,o=[];while(i<s.length)for(const k of[0,1]){let r=0,h=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&31)<<h;h+=5}while(c>31);r=r&1?~(r>>1):r>>1;if(k){b+=r;o.push([a/1e6,b/1e6])}else a+=r}return o};
+const far1=(a,b)=>Math.hypot((a[1]-b[1])*Math.cos(a[0]*rad),a[0]-b[0])*111.2,brn=(a,b)=>(Math.atan2((b[1]-a[1])*Math.cos(a[0]*rad),b[0]-a[0])/rad+360)%360,gap=(a,b)=>Math.abs((a-b+540)%360-180);
+const get=async(u,o={},ms=30000)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{...o,signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+const EXP=/高架|快速|高速|國道|環東|匝道|交流道/;
+// 路段依序累計里程；岔路為可駛入且方向相近之另一道路
+function trail(T){const P=[],K=[],E=[];let d=0;for(const t of T){const s=dec(t.shape),at=[];s.forEach((p,i)=>{if(i)d+=far1(s[i-1],p);at.push(d);if(!P.length||i){P.push(p);K.push(d)}});for(const e of t.edges)E.push({a:at[e.begin_shape_index]??d,b:at[e.end_shape_index]??d,n:e.names||[],br:!!e.bridge,h0:e.begin_heading,h1:e.end_heading,x:(e.end_node?.intersecting_edges||[]).filter(x=>/^(road|ramp|turn_channel)$/.test(x.use)&&/^(forward|both)$/.test(x.driveability)).map(x=>x.begin_heading)})}
+  const F=[];E.forEach((e,i)=>{const n=E[i+1];if(!n)return;const h=e.x.filter(x=>gap(x,n.h0)>=4&&gap(x,n.h0)<=55&&gap(x,e.h1)<=50&&gap(n.h0,e.h1)<=50);if(h.length)F.push({k:e.b,h})});return{P,K,E,F}}
+const spot=(R,k)=>{let i=R.K.findIndex(x=>x>=k);if(i<1)return R.P[i<0?R.P.length-1:0];const t=(k-R.K[i-1])/(R.K[i]-R.K[i-1]||1);return[0,1].map(j=>R.P[i-1][j]+t*(R.P[i][j]-R.P[i-1][j]))};
+const nearest=(R,p,lo=0,hi=1e9)=>{let b={d:9,k:0,h:0};for(let i=1;i<R.P.length;i++){if(R.K[i]<lo||R.K[i-1]>hi)continue;const a=R.P[i-1],c=R.P[i],x=Math.cos(a[0]*rad),u=(c[1]-a[1])*x,v=c[0]-a[0],w=(p[1]-a[1])*x,z=p[0]-a[0],t=Math.max(0,Math.min(1,(u*w+v*z)/(u*u+v*v||1))),d=Math.hypot(w-t*u,z-t*v)*111.2;if(d<b.d)b={d,k:R.K[i-1]+t*(R.K[i]-R.K[i-1]),h:brn(a,c)}}return b};
+function detect(R,ways){const out=[],on=k=>R.E.some(e=>e.br&&k>=e.a-.005&&k<=e.b+.005),G=[];
+  for(const e of R.E)if(e.br){const g=G.at(-1);if(g&&e.a-g.b<=.06){g.b=e.b;g.e.push(e)}else G.push({a:e.a,b:e.b,e:[e]})}
+  // 路線旁之其他橋樑：同向並行、不在路線上，且起點位於岔路之後
+  const J=new Map(),ky=p=>p[0].toFixed(6)+','+p[1].toFixed(6);for(const w of ways)J.set(ky(w.g.at(-1)),1);
+  const S=[];for(const w of ways){const g=w.g,q0=nearest(R,g[0]),q1=nearest(R,g.at(-1));if(q0.d>.06&&q1.d>.06)continue;if(q1.k-q0.k<.02)continue;if(q0.d>.06||J.has(ky(g[0])))continue;let l=0,m=0,big=0;for(let i=1;i<g.length;i++){const L=far1(g[i-1],g[i]),n=Math.max(1,Math.ceil(L/.02)),h=brn(g[i-1],g[i]);l+=L;for(let j=0;j<n;j++){const t=(j+.5)/n,p=[0,1].map(z=>g[i-1][z]+t*(g[i][z]-g[i-1][z])),q=nearest(R,p,q0.k-.05,q0.k+l+.4);if(q.d<=.045&&gap(q.h,h)<=30&&!on(q.k)){m+=L/n;big=Math.max(big,q.d)}}}
+    S.push({k:q0.k,p:g[0],m,big,n:w.n,same:m<.03&&on(q0.k+.02)&&q0.d<.004})}
+  const fork=(k,p,fwd=.03)=>R.F.filter(f=>f.k>=k-.35&&f.k<=k+fwd&&(!p||f.h.some(h=>far1(spot(R,f.k),p)<.03||gap(h,brn(spot(R,f.k),p))<=45))).at(-1);
+  for(const g of G){const len=g.b-g.a,f=fork(g.a);if(!f||len<.08)continue;const nm=[...g.e].sort((x,y)=>(y.b-y.a)-(x.b-x.a)).map(e=>e.n.find(n=>/橋$/.test(n))).find(Boolean),ex=R.E.some(e=>e.b>f.k&&e.a<g.b+.05&&e.n.some(n=>EXP.test(n)));
+    const two=S.some(s=>!s.same&&s.m<.03&&s.k>f.k-.02&&s.k<g.a+.2&&s.n&&nm&&s.n!==nm);out.push({k:f.k,t:ex?'前方有高架，機車請看路牌':two?'前方有橋，請看路牌':'請上'+(nm||'橋'),u:ex||two?0:1})}
+  // 橋上途中之下橋岔路：岔路前後均在同一段橋上；另一側為同名橋樑者，兩側皆可通行，不提醒
+  for(const g of G)for(const f of R.F){if(f.k<g.a+.05||g.b-f.k<.08||out.some(o=>Math.abs(o.k-f.k)<.12))continue;const n=g.e.filter(e=>e.b>f.k-.3&&e.a<f.k+.3).flatMap(e=>e.n),p=spot(R,f.k);if(ways.some(w=>w.n&&n.includes(w.n)&&far1(w.g[0],p)<.03&&f.h.some(h=>gap(h,brn(w.g[0],w.g[1]))<4)))continue;const ex=n.some(x=>EXP.test(x));out.push({k:f.k,t:ex?'前方有高架，機車請看路牌':'請繼續走橋上，不要下橋',u:ex?0:1})}
+  for(const s of S){if(s.m<.07||s.big<.004)continue;const f=fork(s.k,s.p);if(!f||out.some(o=>Math.abs(o.k-f.k)<.12))continue;out.push({k:f.k,t:'請走橋下，不要上橋',u:-1,n:s.n})}
+  out.sort((a,b)=>a.k-b.k);return out.filter((o,i)=>!i||o.k-out[i-1].k>.12||o.t!==out[i-1].t).map(o=>({...o,p:spot(R,o.k)}))}
+const tell=t=>$('what').textContent=t,m10=d=>d<1?Math.max(10,Math.round(d*100)*10)+' 公尺':d.toFixed(1)+' 公里';
+// 轉彎種類：文字與箭頭
+const U='M12 21V4M5 11l7-7 7 7',RT='M5 21v-8a4 4 0 0 1 4-4h11M14 3l6 6-6 6',LT='M19 21v-8a4 4 0 0 0-4-4H4M10 3L4 9l6 6',SR='M7 21v-7L17 5M9 4h9v9',SL='M17 21v-7L7 5M15 4H6v9',UT='M18 21V9a5 5 0 0 0-10 0v11M3 15l5 5 5-5';
+const TURN={9:['靠右前方行駛',SR],10:['右轉',RT],11:['向右後方急轉',RT],12:['迴轉',UT],13:['迴轉',UT],14:['向左後方急轉',LT],15:['左轉',LT],16:['靠左前方行駛',SL],18:['走右側匝道',SR],19:['走左側匝道',SL],20:['走右側出口',SR],21:['走左側出口',SL],23:['靠右行駛',SR],24:['靠左行駛',SL],26:['進入圓環',RT],37:['靠右匯入',SR],38:['靠左匯入',SL]};
+const FAST=/國道|快速|^(61|62|64|65|66|68|72|74|76|78|82|84|86|88)$/;
+let N=null,map,mini,dot,on=0,sim=0,k=0,v=0,said={},lost=0,lock=null,watch=null,shown=null,last=null,hdg=null;
+async function plan(){const L=store.get('swap-last');if(!L?.stops)throw Error('尚無排定的換電路線，請先於「換電路線規劃」排站。');
+  let S=null;try{const r=await(await caches.open('swap-data')).match('latest.json');S=r&&(await r.json()).list}catch{}if(!S?.length)S=await(await fetch('stations.json')).json();
+  const near=a=>S.reduce((x,s)=>far1([a.p,a.q],[s.p,s.q])<far1([a.p,a.q],[x.p,x.q])?s:x),mid=([c,d])=>{const l=S.filter(s=>s.c===c&&s.d===d);return near({p:l.reduce((a,s)=>a+s.p,0)/l.length,q:l.reduce((a,s)=>a+s.q,0)/l.length})},c=/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/.exec(L.addr||'');
+  let g=null;try{g=await new Promise((r,j)=>navigator.geolocation.getCurrentPosition(p=>r({p:p.coords.latitude,q:p.coords.longitude}),j,{timeout:8000,maximumAge:60000}))}catch{}
+  const T=L.stops.map(i=>S.find(s=>s.id===i)).filter(Boolean),f=mid(L.f),e=c?near({p:+c[1],q:+c[2]}):mid(L.t),b=g?near(g):null,a=b&&far1([b.p,b.q],[f.p,f.q])<27?b:f;
+  return[a,...T,e].filter((n,i,l)=>!i||n.id!==l[i-1].id)}
+async function build(Q){const id='1'+Q.map(s=>s.id).join(),old=store.get('swap-nav');if(old?.id===id)return old;const go=(c,l)=>get(V+'route?json='+encodeURIComponent(JSON.stringify({locations:l.map(n=>({lat:n.p,lon:n.q})),costing:c,costing_options:{[c]:{use_highways:0,use_tolls:0,use_ferry:0}}})));
+  const legs=[],alt={P:[],K:[]};let d=0;for(let i=0;i<Q.length-1;i+=9){tell('規劃機車路線中…');const l=Q.slice(i,i+10);let r;try{r=await go('motorcycle',l)}catch{await wait(1500);r=await go('motorcycle',l)}legs.push(...r.trip.legs);await wait(1100);try{for(const x of(await go('motor_scooter',l)).trip.legs)for(const p of dec(x.shape)){if(alt.P.length)d+=far1(alt.P.at(-1),p);alt.P.push(p);alt.K.push(d)}}catch{}await wait(1100)}
+  const T=[];for(let i=0;i<legs.length;i++){tell(`核對橋樑與岔路中（${i+1}／${legs.length}）…`);T.push(await get(V+'trace_attributes',{method:'POST',body:JSON.stringify({encoded_polyline:legs[i].shape,costing:'motorcycle',shape_match:'walk_or_snap',filters:{action:'include',attributes:['shape','edge.names','edge.bridge','edge.use','edge.begin_heading','edge.end_heading','edge.begin_shape_index','edge.end_shape_index','node.intersecting_edge.begin_heading','node.intersecting_edge.driveability','node.intersecting_edge.use']}})}));await wait(1100)}
+  const R=trail(T),W=new Map(),pts=[];let e=-1;for(const f of R.F)for(const x of[.08,.2]){const j=Math.floor((f.k+x)/.06)*.06;if(j>e){e=j;pts.push(spot(R,j))}}
+  try{for(let i=0;i<pts.length;i+=25){tell(`查詢橋下道路中（${Math.round(i/pts.length*100)}%）…`);for(const l of await get(V+'locate',{method:'POST',body:JSON.stringify({locations:pts.slice(i,i+25).map(p=>({lat:+p[0].toFixed(5),lon:+p[1].toFixed(5),radius:50})),costing:'motor_scooter',verbose:true})}))for(const x of l.edges||[])if(x.edge?.bridge){const g=dec(x.edge_info.shape);if(x.edge.forward===false)g.reverse();W.set(x.edge_id.value,{g,n:(x.edge_info.names||[]).find(n=>/橋$/.test(n))||''})}await wait(1100)}}catch{}
+  const B=detect(R,[...W.values()]).map(b=>b.u&&alt.P.length&&![.08,.12,.16].every(x=>nearest(alt,spot(R,b.k+x)).d<.003)?{...b,t:'前方有橋，請看路牌',u:0}:b);
+  // 依各段起點里程換算轉彎及換電站位置
+  const E=[];let base=0;legs.forEach((l,i)=>{let c=0;for(const m of l.maneuvers){if(TURN[m.type])E.push({k:base+c,y:m.type,n:(m.begin_street_names||m.street_names||[]).find(x=>/[^\d]/.test(x))||''});c+=m.length}base+=dec(l.shape).reduce((a,p,j,s)=>j?a+far1(s[j-1],p):0,0);const z=l.maneuvers.at(-1).type;E.push({k:base,s:i+1,e:i===legs.length-1,n:Q[i+1].n,z:z===5?'右側':z===6?'左側':''})});
+  const q=R.K.at(-1)/base;E.forEach(x=>x.k*=q);for(const b of B)E.push({k:b.k,t:b.t,u:b.u});E.sort((a,b)=>a.k-b.k);
+  const fast=R.E.filter(x=>x.n.some(n=>FAST.test(n))).reduce((a,x)=>a+x.b-x.a,0),o={id,P:R.P.map(p=>p.map(x=>+x.toFixed(6))),K:R.K.map(x=>+x.toFixed(4)),E,fast,Q:Q.map(s=>({n:s.n,p:s.p,q:s.q}))};store.set('swap-nav',o);return o}
+// 語音：依序播報
+let voice=null;const talk=t=>{if(!('speechSynthesis'in window))return;voice=voice||speechSynthesis.getVoices().find(x=>/zh[-_]TW/i.test(x.lang));const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(voice)u.voice=voice;u.rate=1.05;speechSynthesis.speak(u);(window.spoken=window.spoken||[]).push(t)};
+const word=x=>x.t||(x.s?(x.e?'抵達終點附近的':'抵達換電站')+x.n+(x.z?'，在'+x.z:''):TURN[x.y][0]+(x.n?'，進入'+x.n:''));
+const geo=P=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:P.map(p=>[p[1],p[0]])}});
+function style(m,w){for(const l of m.getStyle().layers)if(l.type==='symbol'&&JSON.stringify(l.layout?.['text-field']||'').includes('name'))m.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:zh-Hant'],['get','name'],['get','name:zh']]);
+  m.addSource('way',{type:'geojson',data:geo(N.P)});const top=m.getStyle().layers.find(l=>l.type==='symbol')?.id;m.addLayer({id:'way0',type:'line',source:'way',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':w+5}},top);m.addLayer({id:'way',type:'line',source:'way',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a73e8','line-width':w}},top)}
+function maps(){const o={style:'https://tiles.openfreemap.org/styles/liberty',attributionControl:{compact:true}},c=N.P[0];map=new maplibregl.Map({...o,container:'map',center:[c[1],c[0]],zoom:12});mini=new maplibregl.Map({...o,container:'zoom',center:[c[1],c[0]],zoom:17,pitch:55,interactive:false,attributionControl:false});
+  map.on('load',()=>{style(map,8);N.Q.forEach((s,i)=>{const e=document.createElement('div');e.textContent=i?i===N.Q.length-1?'終':i:'起';e.style.cssText='width:30px;height:30px;border-radius:50%;background:#ffd21f;border:3px solid #14202b;font-weight:700;text-align:center;line-height:24px';new maplibregl.Marker({element:e}).setLngLat([s.q,s.p]).addTo(map)});whole()});mini.on('load',()=>style(mini,14));
+  const e=document.createElement('div');e.innerHTML='<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#fff" stroke="#1a73e8" stroke-width="2"/><path d="M23 7l11 28-11-7-11 7z" fill="#1a73e8"/></svg>';dot=new maplibregl.Marker({element:e,rotationAlignment:'map',pitchAlignment:'map'})}
+const whole=()=>{const b=new maplibregl.LngLatBounds;N.P.forEach(p=>b.extend([p[1],p[0]]));map.fitBounds(b,{padding:{top:130,bottom:190,left:40,right:40},pitch:0,bearing:0,duration:0})};
+// 岔路放大圖：以岔路為中心，沿行進方向顯示
+function card(x){if(shown===x)return;shown=x;$('card').className=x?x.u>0?'':x.u<0?'down':'ask':'off';if(!x)return;$('cs').textContent=x.u>0?'↑':x.u<0?'↓':'！';$('cx').textContent=x.t;const p=spot(N,x.k+.06),h=brn(spot(N,x.k-.05),spot(N,x.k+.12));mini.resize();mini.jumpTo({center:[p[1],p[0]],bearing:h,zoom:17,pitch:55})}
+function step(p,s,h){ // p 位置、s 時速、h 行進方向
+  let n=nearest(N,p,k-.15,k+.8);if(n.d>.045){const a=nearest(N,p);if(a.d<.045&&(h==null||gap(a.h,h)<70))n=a;else n.d=Math.max(a.d,.046),n.far=a}
+  const ok=n.d<=.045;if(ok){k=n.k;lost=0;last=p}else lost++;
+  const c=ok?spot(N,k):p,b=ok&&(h==null||s<8)?n.h:h??0;if(hdg===null||s>=5||sim)hdg=b;dot.setLngLat([c[1],c[0]]).setRotation(hdg).addTo(map);map.easeTo({center:[c[1],c[0]],bearing:hdg,pitch:55,zoom:s>60?15.6:16.6,offset:[0,120],duration:sim?200:900,easing:t=>t});
+  if(!ok){card(null);if(lost<3)return;$('arw').setAttribute('d',U);$('dist').textContent='不在路線上';tell('距路線 '+m10(n.far?n.far.d:n.d)+(said.joined?'，請於安全處迴轉或改用 Google 地圖':'，請先騎往路線起點'));if(!said.off&&said.joined){said.off=1;talk('已偏離路線')}return}
+  if(said.off){said.off=0;talk('已回到路線')}said.joined=1;
+  const A=N.E.map((x,i)=>({x,i,d:x.k-k})).filter(o=>o.d>-.015),a=A[0];if(!a){done();return}
+  const far=Math.max(.3,Math.min(.6,s*12/3600)),close=Math.max(.06,s*5/3600);
+  for(const o of A.slice(0,3)){const near=o.x.t?Math.max(.12,close):close;if(o.d<=near&&!said[o.i+'b']){said[o.i+'b']=said[o.i+'a']=1;talk(word(o.x));if(o.x.e)setTimeout(done,4000)}else if(o.d<=far&&!said[o.i+'a']){said[o.i+'a']=1;if(o.d>near+.08)talk('前方'+m10(o.d).replace(/ /g,'')+'，'+word(o.x))}}
+  const br=A.find(o=>o.x.t&&o.d<.4);card(br?br.x:null);
+  $('arw').setAttribute('d',a.x.y?TURN[a.x.y][1]:a.x.u<0?'M12 3v17M5 13l7 7 7-7':U);$('dist').textContent=m10(Math.max(0,a.d));tell(word(a.x));
+  const st=A.find(o=>o.x.s);$('next').textContent=st?(st.x.e?'終點附近：':'下一站：')+st.x.n:'';$('info').textContent=(st?'尚餘 '+m10(Math.max(0,st.d))+'　':'')+'時速 '+Math.round(s)+'　全程尚餘 '+m10(N.K.at(-1)-k)}
+const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+function run(s){if(on)return;on=1;sim=s;said={};shown=null;hdg=null;lost=0;k=0;window.spoken=[];speechSynthesis?.cancel();talk(s?'開始模擬行駛':'開始導航');awake();for(const b of['go','sim','see'])$(b).hidden=true;$('stop').hidden=false;
+  if(s){let x=0;const f=()=>{if(!on)return;x+=window.leap||.012;if(x>=N.K.at(-1))x=N.K.at(-1);step(spot(N,x),45,null);if(on)watch=setTimeout(f,window.tick||250)};f()}
+  else watch=navigator.geolocation.watchPosition(({coords:c})=>{if(c.accuracy>80)return;const p=[c.latitude,c.longitude];step(p,Math.max(0,(c.speed||0)*3.6),c.speed>1.5&&c.heading>=0?c.heading:null)},e=>tell(e.code===1?'請允許使用位置':'無法取得位置，請稍候…'),{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+function done(){if(!on)return;on=0;sim?clearTimeout(watch):navigator.geolocation.clearWatch(watch);lock?.release?.();lock=null;card(null);dot.remove();$('stop').hidden=true;ready()}
+function ready(){const t=N.E.filter(x=>x.y).length,b=N.E.filter(x=>x.t).length;$('dist').textContent=`全程 ${N.K.at(-1).toFixed(0)} 公里`;tell(`轉彎 ${t} 次，橋樑提醒 ${b} 處`);$('next').textContent=N.Q.length>2?`途經換電站 ${N.Q.length-2} 站`:'途中無須換電';$('info').innerHTML=(N.fast>.3?`<span class="bad">路線含快速公路名稱之路段 ${N.fast.toFixed(1)} 公里，請先檢視路線，並以路牌為準。</span><br>`:'')+'導航期間請保持本頁開啟；測速請搭配神盾。';for(const x of['go','sim','see'])$(x).hidden=false;whole()}
+$('go').onclick=()=>run(0);$('sim').onclick=()=>run(1);$('stop').onclick=done;
+$('see').onclick=()=>{$('list').innerHTML='<button id="x" class="p" style="width:100%">關閉</button><ol style="padding-left:28px">'+N.E.map(x=>`<li>${esc(word(x))}<div style="color:#50616f;font-size:14px">約 ${x.k.toFixed(1)} 公里處</div></li>`).join('')+'</ol>';$('list').hidden=false;$('x').onclick=()=>$('list').hidden=true};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)awake()});
+(async()=>{try{const Q=await plan();if(Q.length<2)throw Error('路線過短，無須導航。');N=await build(Q);maps();if(map.loaded())ready();else map.once('load',ready)}catch(e){tell(/[一-龥]/.test(e.message)?e.message:'路線載入失敗，請確認網路後重新開啟本頁。')}})()}
