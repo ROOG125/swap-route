@@ -299,7 +299,7 @@ async function run(scroll){
   if(!(p.range>=20&&p.range<=200))return say('滿電里程請輸入 20 至 200。');
   if(!(p.pct>=25&&p.pct<=100))return say('出發電量請輸入 25 至 100。');
   const c=coord(p.addr);if(c){const m=ST.reduce((x,s)=>km(c,s)<km(c,x)?s:x);p.t=[m.c,m.d];setArea('t',p.t)}
-  if(!c&&!p.gps&&p.f.join()===p.t.join())return say('出發地與目的地相同，請重新選擇。');
+  if(!c&&!p.gps&&!p.place?.p&&p.f.join()===p.t.join())return say('出發地與目的地相同，請重新選擇。');
   plan=p;const my=++runs;$('res').hidden=true;
   for(let i=0;;i++){
     const w=navigator.onLine?i*.5:20;let r=solve(w)||solve(w,false);p.stuck=!r;r??=solve(w,true,true)||solve(w,false,true);if(!r)return say('依實際道路里程，找不到可銜接的換電站。請確認滿電里程與出發電量是否正確，或改選其他地點。');
@@ -335,14 +335,14 @@ $('gps').onclick=()=>{
   locate(({coords:c})=>{
     b.disabled=false;const g={p:c.latitude,q:c.longitude},m=ST.reduce((x,s)=>km(g,s)<km(g,x)?s:x);
     if(km(g,m)>100){setGps(null);return note('目前位置附近沒有換電站，請改以選單選擇出發地。')}
-    setArea('f',[m.c,m.d]);setGps(g);look().then(ok=>ok&&run());
+    setArea('f',[m.c,m.d]);setGps(g);want=1;look().then(ok=>{if(ok){want=0;run()}});
   },e=>{b.disabled=false;setGps(gps);note(e.code===1?'未取得定位權限。請至 iPhone「設定」→「隱私權與安全性」→「定位服務」開啟 Safari 網站的權限，或改以選單選擇出發地。':'定位失敗，請移至空曠處再試，或改以選單選擇出發地。')},15000);
 };
 for(const k of['fc','fd'])$(k).addEventListener('change',()=>setGps(null));
 for(const k of['f','t'])$(k+'c').onchange=e=>{$(k+'d').innerHTML=opt(Object.keys(AREA[e.target.value]))};
-for(const k of['tc','td'])$(k).addEventListener('change',()=>{if(!$('addr').value.trim()||miss!==$('addr').value.trim()){$('addr').value='';miss=''}place=null;hint()});$('addr').addEventListener('change',()=>setTimeout(look,350));$('addr').addEventListener('input',()=>{want=0;if(!$('hint').hidden)hint()});$('addr').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()});
-$('tap').onclick=openmap;$('pickno').onclick=shutmap;$('pickok').onclick=()=>{const x=ppt;shutmap();$('addr').value=x.n;choose(x);if(want)$('go').click()};
-$('hint').onclick=e=>{const i=e.target.dataset.pick;if(i==null)return;choose($('hint').list[+i]);if(want)$('go').click()};
+for(const k of['tc','td'])$(k).addEventListener('change',()=>{if(!$('addr').value.trim()||miss!==$('addr').value.trim()){$('addr').value='';miss=''}place=null;hint();$('res').hidden=true});$('addr').addEventListener('change',()=>setTimeout(look,350));$('addr').addEventListener('blur',()=>{if(edited){edited=0;setTimeout(look,350)}});$('addr').addEventListener('input',()=>{want=0;edited=1;place=null;miss='';$('res').hidden=$('msg').hidden=true;if(!$('hint').hidden)hint()});$('addr').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){if(!edited&&place?.n!=='地圖選定位置'){place=null;miss='';want=0;edited=1}e.target.blur()}});
+$('tap').onclick=openmap;$('pickno').onclick=shutmap;$('pickok').onclick=()=>{const x=ppt;shutmap();$('addr').value=x.n;choose(x);want=0;replan()};
+$('hint').onclick=e=>{const i=e.target.dataset.pick;if(i==null)return;choose($('hint').list[+i]);want=0;replan()};
 $('go').onclick=async()=>{const b=$('go');want=1;b.disabled=true;let ok=false;try{ok=await look()}finally{b.disabled=false}if(!ok){$('hint').scrollIntoView({block:'center',behavior:'smooth'});return}want=0;const end=async()=>{b.textContent='排站中…';try{await run(true)}finally{b.disabled=false;b.textContent='排入換電站'}};if(!ST.length||!navigator.geolocation)return run(true);b.disabled=true;b.textContent='定位中…';locate(({coords:c})=>{const g={p:c.latitude,q:c.longitude};setGps(km(g,pt(form().f))<=27?g:null);end()},end,8000)}; // 人在出發地附近時，以實際位置起算
 $('swap').onclick=()=>{setGps(null);const p=form();fill({...p,f:p.t,t:p.f,addr:''});run()};
 $('list').onchange=e=>{const s=BY[e.target.value],{add,chg}=e.target.dataset;if(!s)return;if(add!=null)stops.splice(+add,0,s);else stops.splice(+chg,1,s);plan.v=2;draw()};
@@ -379,7 +379,7 @@ $('lfile').onchange=async e=>{const f=e.target.files[0],m=t=>$('lmsg').textConte
   e.target.value='';$('limp').disabled=false};
 $('lists').onchange=e=>{if(e.target.id==='lc'){openC=e.target.value;listLists()}};
 $('lists').onclick=e=>{const{lo,lr,lp}=e.target.dataset;if(lo!=null){openL=openL===+lo?-1:+lo;openC='';listLists()}
-  if(lp!=null){const x=mine0(mylist[openL])[+lp];$('addr').value=x.n;choose(x);$('addr').scrollIntoView({block:'center',behavior:'smooth'})}
+  if(lp!=null){const x=mine0(mylist[openL])[+lp];$('addr').value=x.n;choose(x);want=0;replan()}
   if(lr!=null){if(e.target.textContent!=='確定刪除'){e.target.textContent='確定刪除';return}const n=mylist[+lr].name;mylist.splice(+lr,1);store.set('swap-lists',mylist);openL=-1;miss='';listLists();$('lmsg').textContent=`已刪除「${n}」。`}};
 new ResizeObserver(()=>{if(plan&&!$('res').hidden)map([start(),...stops,goal()])}).observe($('map'));
 
