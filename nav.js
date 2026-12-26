@@ -30,7 +30,7 @@ const FAST=/國道|快速|^(61|62|64|65|66|68|72|74|76|78|82|84|86|88)$/;
 let N=null,map,mini,dot,on=0,sim=0,k=0,v=0,said={},lost=0,lock=null,watch=null,shown=null,last=null,hdg=null;
 async function plan(){const L=store.get('swap-last');if(!L?.stops)throw Error('尚無排定的換電路線，請先於「換電路線規劃」排站。');
   let S=null;try{const r=await(await caches.open('swap-data')).match('latest.json');S=r&&(await r.json()).list}catch{}if(!S?.length)S=await(await fetch('stations.json')).json();
-  const near=a=>S.reduce((x,s)=>far1([a.p,a.q],[s.p,s.q])<far1([a.p,a.q],[x.p,x.q])?s:x),mid=([c,d])=>{const l=S.filter(s=>s.c===c&&s.d===d);return near({p:l.reduce((a,s)=>a+s.p,0)/l.length,q:l.reduce((a,s)=>a+s.q,0)/l.length})},c=/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/.exec(L.addr||'');
+  const near=a=>S.reduce((x,s)=>far1([a.p,a.q],[s.p,s.q])<far1([a.p,a.q],[x.p,x.q])?s:x),crowd=s=>S.map(x=>far1([s.p,s.q],[x.p,x.q])).sort((a,b)=>a-b).slice(0,9).reduce((a,b)=>a+b,0),mid=([c,d])=>{const l=S.filter(s=>s.c===c&&s.d===d),o=l.find(s=>s.n.includes('公所'));return o||(l.length<5?l.reduce((x,s)=>crowd(s)<crowd(x)?s:x):near({p:l.reduce((a,s)=>a+s.p,0)/l.length,q:l.reduce((a,s)=>a+s.q,0)/l.length}))},c=/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/.exec(L.addr||'');
   let g=null;try{g=await new Promise((r,j)=>navigator.geolocation.getCurrentPosition(p=>r({p:p.coords.latitude,q:p.coords.longitude}),j,{timeout:8000,maximumAge:60000}))}catch{}
   const T=L.stops.map(i=>S.find(s=>s.id===i)).filter(Boolean),f=mid(L.f),e=c?near({p:+c[1],q:+c[2]}):mid(L.t),b=g?near(g):null,a=b&&far1([b.p,b.q],[f.p,f.q])<27?b:f;
   return[a,...T,e].filter((n,i,l)=>!i||n.id!==l[i-1].id)}
