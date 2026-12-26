@@ -234,13 +234,13 @@ async function run(scroll){
     try{await learn(P)}catch{break}
     if(my!==runs||plan!==p)return;
   }
-  setStep(null);plan.v=navigator.onLine?2:1;draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
+  setStep(null);plan.v=navigator.onLine?2:1;plan.nite=dark()?1:0;draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
 }
 let stepMem=null;const setStep=v=>{stepMem=v;store.set('swap-step',v)}; // 導航進度，保留 12 小時
 $('at').addEventListener('change',()=>{if(plan){Object.assign(plan,depart(),{stuck:false});times();store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)})}});
 document.addEventListener('click',e=>{const g=e.target.dataset.again;if(g)$(g==='1'?'gps':'go').click()});
 document.addEventListener('click',e=>{const m=e.target.dataset.net;if(m&&plan){pick=m==='o';draw()}const a=e.target.closest('[data-step]');if(!a)return;setStep({sig:$('nav').dataset.sig,k:+a.dataset.step,t:Date.now()});setTimeout(()=>{if(plan)draw()},a.href?800:0)});
-function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))run();else if((s.v||0)<(navigator.onLine?2:1)){stops=r;if(store.get('swap-gps'))return $('go').click();run()}else{plan.v=s.v;stops=r;draw()}relocate()} // 舊版或離線時排定的路線，載入時自動重新排站
+function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))run();else if((s.v||0)<(navigator.onLine?2:1)){stops=r;if(store.get('swap-gps'))return $('go').click();run()}else{plan.v=s.v;plan.nite=s.nite;stops=r;draw()}relocate()} // 舊版或離線時排定的路線，載入時自動重新排站
 function relocate(){const w=plan;if(w&&store.get('swap-gps')&&navigator.geolocation)navigator.geolocation.getCurrentPosition(({coords:c})=>{const g={p:c.latitude,q:c.longitude};if(plan!==w||w.gps||km(g,pt(w.f))>27)return;setGps(g);w.gps=g;draw()},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})} // 載入既有路線時，改以實際位置起算
 function listSaved(){$('saved').innerHTML=saved.map((s,i)=>`<div class="row"><button data-load="${i}">${esc(s.name)}</button><button data-rm="${i}">刪除</button></div>`).join('')||'<p class="sub">尚無儲存的路線。</p>'}
 
@@ -250,23 +250,23 @@ function nearby(){
   $('nearh').textContent=L.length?'順路的換電站':'最近的換電站（無順路站點）';
   $('nearl').innerHTML=(L.length?L:a.slice(0,3)).map(({s,d})=>`<div class="row"><p><b>${esc(s.n)}</b><br><span class="sub">約 ${d.toFixed(1)} 公里　${s.h?'24 小時':shut(s,Date.now())?'<span class="bad">目前暫停換電（0 點至 6 點）</span>':'0 點至 6 點暫停換電'}</span></p><a class="btn" target="_blank" rel="noopener" href="${esc(url(ll(s),[]))}">導航至此</a></div>`).join('');
 }
-function setGps(g){
+const locate=(ok,no,ms)=>navigator.geolocation.getCurrentPosition(ok,e=>e.code===1?no(e):navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:ms,maximumAge:300000}),{enableHighAccuracy:true,timeout:ms,maximumAge:30000});function setGps(g){
   gps=g;if(g)store.set('swap-gps',1);$('gps').setAttribute('aria-pressed',!!g);$('gps').textContent=g?'重新定位（GPS）':'以目前位置出發（GPS）';$('near').hidden=!g;
 }
 $('gps').onclick=()=>{
   const note=t=>{$('msg').hidden=false;$('msg').innerHTML=`<span class="bad">${esc(t)}</span>`};
   if(!ST.length)return;if(!navigator.geolocation)return note('此瀏覽器不支援定位，請改以選單選擇出發地。');
   const b=$('gps');b.disabled=true;b.textContent='定位中…';
-  navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  locate(({coords:c})=>{
     b.disabled=false;const g={p:c.latitude,q:c.longitude},m=ST.reduce((x,s)=>km(g,s)<km(g,x)?s:x);
     if(km(g,m)>100){setGps(null);return note('目前位置附近沒有換電站，請改以選單選擇出發地。')}
     setArea('f',[m.c,m.d]);setGps(g);run();
-  },e=>{b.disabled=false;setGps(gps);note(e.code===1?'未取得定位權限。請至 iPhone「設定」→「隱私權與安全性」→「定位服務」開啟 Safari 網站的權限，或改以選單選擇出發地。':'定位失敗，請移至空曠處再試，或改以選單選擇出發地。')},{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+  },e=>{b.disabled=false;setGps(gps);note(e.code===1?'未取得定位權限。請至 iPhone「設定」→「隱私權與安全性」→「定位服務」開啟 Safari 網站的權限，或改以選單選擇出發地。':'定位失敗，請移至空曠處再試，或改以選單選擇出發地。')},15000);
 };
 for(const k of['fc','fd'])$(k).addEventListener('change',()=>setGps(null));
 for(const k of['f','t'])$(k+'c').onchange=e=>{$(k+'d').innerHTML=opt(Object.keys(AREA[e.target.value]))};
 $('td').addEventListener('change',()=>$('addr').value='');$('tc').addEventListener('change',()=>$('addr').value='');
-$('go').onclick=()=>{const b=$('go'),end=async()=>{b.textContent='排站中…';try{await run(true)}finally{b.disabled=false;b.textContent='排入換電站'}};if(!ST.length||!navigator.geolocation)return run(true);b.disabled=true;b.textContent='定位中…';navigator.geolocation.getCurrentPosition(({coords:c})=>{const g={p:c.latitude,q:c.longitude};setGps(km(g,pt(form().f))<=27?g:null);end()},end,{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}; // 人在出發地附近時，以實際位置起算
+$('go').onclick=()=>{const b=$('go'),end=async()=>{b.textContent='排站中…';try{await run(true)}finally{b.disabled=false;b.textContent='排入換電站'}};if(!ST.length||!navigator.geolocation)return run(true);b.disabled=true;b.textContent='定位中…';locate(({coords:c})=>{const g={p:c.latitude,q:c.longitude};setGps(km(g,pt(form().f))<=27?g:null);end()},end,8000)}; // 人在出發地附近時，以實際位置起算
 $('swap').onclick=()=>{setGps(null);const p=form();fill({...p,f:p.t,t:p.f,addr:''});run()};
 $('list').onchange=e=>{const s=BY[e.target.value],{add,chg}=e.target.dataset;if(!s)return;if(add!=null)stops.splice(+add,0,s);else stops.splice(+chg,1,s);plan.v=2;draw()};
 $('list').onclick=e=>{const d=e.target.dataset.del;if(d!=null){stops.splice(+d,1);plan.v=2;draw()}};
