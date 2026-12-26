@@ -160,7 +160,7 @@ async function learn(P){
   for(const x in M)if(!X[x])delete M[x];if(got){store.set('swap-road',X);store.set('swap-min',M)}return got;
 }
 function solve(try1=0,soft=true,night=false){
-  const A=start(),B=goal(),{full,first}=lim(),D=km(A,B),Z=soft?slow():[],fa=reach(A,Z),add=(u,v)=>known(u,v)?0:try1;
+  const A=start(),B=goal(),{full,first}=lim(),D=km(A,B),Z=soft?slow():[],fa=reach(A,Z),add=(u,v)=>known(u,v)?0:navigator.onLine?try1-.15*km(u,v):try1; // 連線時優先查證可能較短而未查得之路段
   if(fa(B)<=first)return[];
   const N=ST.filter(s=>km(A,s)+km(s,B)<=D*1.6+30),n=N.length,g=new Float64Array(n),tm=new Float64Array(n),G0=t0(),prev=new Int32Array(n).fill(-1),done=new Uint8Array(n);
   const off=(s,t)=>shut(s,G0+t*6e4)?night?80:Infinity:shut(s,G0+(t+45)*6e4)?5:0; // 抵達時暫停換電者不排入
@@ -184,7 +184,7 @@ function between(a,b,la,lb,not){
   return (k.length?k:c).sort((m,n)=>m.e-n.e).slice(0,30).sort((m,n)=>m.x-n.x);
 }
 let cut=!navigator.onLine,pick=null;const far=()=>pick??cut,url=(to,way)=>far()?'https://osmand.net/map/navigate?end='+to+(way.length?'&via='+way.join():'')+'&profile=moped':'https://www.google.com/maps/dir/?api=1&travelmode=two-wheeler&destination='+encodeURIComponent(to)+(way.length?'&waypoints='+encodeURIComponent(way.join('|')):'');
-const ll=s=>s.p+','+s.q;
+const ll=s=>s.p+','+s.q,dark=()=>{let t=t0(),x=shut({},t);const P=[start(),...stops,goal()];P.slice(1).forEach((b,i)=>{t+=(mins(P[i],b,rd(P[i],b))+5)*6e4;x=x||shut({},t)});return x}; // 行程是否跨越暫停換電時段
 // 各站預計抵達時間。途中以目前位置起算：位於某路段附近，且非預排、非已近目的地
 let here=null;
 function times(){
@@ -193,7 +193,7 @@ function times(){
   let t=t0();const E=P.slice(1).map((b,i)=>{if(i<k)return null;const a=i===k?p:P[i],d=rd(a,b);t+=mins(a,b,d)*6e4;const r={t,d};t+=3e5;return r}),bad=[];
   stops.forEach((s,i)=>{const e=E[i],x=e&&shut(s,e.t),el=document.querySelector(`[data-eta="${i}"]`);if(x)bad.push(`第 ${i+1} 站「${s.n}」預計 ${hm(e.t)} 抵達`);if(el){el.className=x?'bad':'sub';el.textContent=(!e?'依目前位置判斷已經過':(p===here&&i===k?`距目前位置約 ${Math.round(e.d)} 公里，`:'')+`預計 ${hm(e.t)} 抵達`)+(x?'，屆時暫停換電（0 點至 6 點）':s.h?'　24 小時':'　0 點至 6 點暫停換電')}});
   const z=document.querySelector('[data-eta="end"]');if(z)z.textContent=`預計 ${hm(E.at(-1).t)} 抵達`;
-  $('late').hidden=!bad.length;$('late').innerHTML=bad.length?`<p class="bad">${esc(bad.join('；'))}，屆時暫停換電（0 點至 6 點）。</p><p class="sub">${plan.stuck?'24 小時換電站之間距離過遠，深夜無法銜接。請調整出發時間，或於早上 6 點後再通過該路段。':'請確認出發電量後重新排站，將自動避開暫停換電之站。'}</p>${plan.stuck?'':`<button data-again="${p===here&&k?1:0}">依時間重新排站</button>`}`:'';
+  $('late').hidden=!bad.length;$('late').innerHTML=bad.length?`<p class="bad">${esc(bad.join('；'))}，屆時暫停換電（0 點至 6 點）。</p><p class="sub">${plan.stuck?'24 小時換電站之間距離過遠，深夜無法銜接。請調整出發時間，或於早上 6 點後再通過該路段。':'請確認出發電量後重新排站，將自動避開暫停換電之站。'}</p>${plan.stuck?'':`<button data-again="${p===here&&k?1:0}">依時間重新排站</button>`}`:'';const old=!bad.length&&plan.nite&&!dark();$('late').style.borderColor=old?'var(--link)':'var(--red)';if(old){$('late').hidden=false;$('late').innerHTML=`<p>此路線排定時，部分換電站處於暫停換電時段（0 點至 6 點）而未採用。目前均可換電，重新排站可能縮短路程。</p><p class="sub">重新排站前，請確認出發電量。</p><button data-again="${p===here&&k?1:0}">依時間重新排站</button>`}
 }
 
 function draw(){
