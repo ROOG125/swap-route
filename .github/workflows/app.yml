@@ -9,7 +9,8 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-15-intel
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, macos-15-intel]}}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -247,7 +248,7 @@ jobs:
               guard test else { return }
               if w.url?.path.hasSuffix("nav.html") == true {
                 for t in stride(from: 5.0, through: 170, by: 5) {
-                  DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+                  DispatchQueue.main.asyncAfter(deadline: .now() + t) { if t == 60 || t == 150 { w.takeSnapshot(with: nil) { i, e in self.log("snap \(e.map { "\($0)" } ?? "ok")"); try? i?.pngData()?.write(to: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("snap\(Int(t)).png")) }; w.evaluateJavaScript("(()=>{const r=i=>{const b=document.getElementById(i).getBoundingClientRect();return i+' '+[b.x,b.y,b.width,b.height].map(Math.round)},e=y=>{const n=document.elementFromPoint(200,y);return n&&(n.id||n.className||n.tagName)};return [innerWidth,innerHeight,devicePixelRatio,visualViewport.scale,r('top'),r('bot'),r('map'),e(100),e(innerHeight-90)].join(' / ')})()") { r, e in self.log("layout \(r ?? e ?? "nil")") } }
                     w.evaluateJavaScript("(()=>{const b=document.getElementById('sim');if(b&&!b.hidden&&!window.__t){window.__t=1;b.click()}return document.getElementById('dist').textContent+'|'+document.getElementById('what').textContent+'|'+(document.getElementById('appup')?.textContent||'')+'|'+(window.clips||[]).join(',')+'|sw:'+!!navigator.serviceWorker+'|mode:'+localStorage.getItem('swap-voice')})()") { r, e in self.log("\(Int(t)) \(r ?? e ?? "nil")") }
                   }
                 }
@@ -284,10 +285,10 @@ jobs:
           sleep 15; xcrun simctl io $D screenshot ../out/1.png
           sleep 100; xcrun simctl io $D screenshot ../out/2.png
           sleep 90; xcrun simctl io $D screenshot ../out/3.png
-          cp "$(xcrun simctl get_app_container $D tw.roog125.swaproute data)/Documents/log.txt" ../out/log.txt
+          C="$(xcrun simctl get_app_container $D tw.roog125.swaproute data)/Documents"; cp "$C"/* ../out/; xcrun simctl openurl $D https://roog125.github.io/swap-route/nav.html; sleep 60; xcrun simctl io $D screenshot ../out/4.png
       - name: save
         if: always()
         run: |
           tail -c 60000 out/build.txt > out/b.txt; mv out/b.txt out/build.txt
           cd out && git init -q -b app && git add -A && git -c user.name=app -c user.email=app@users.noreply.github.com commit -qm "App 安裝檔"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app:app-${{ matrix.os }}
