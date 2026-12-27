@@ -1,0 +1,239 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project SwapRoute.xcodeproj -scheme SwapRoute -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath d CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    SDKROOT = iphoneos18.5
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'SwapRoute' in project 'SwapRoute' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/swap-route/swap-route/app/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 447f48712f0d790ac3c4df05abafa5d1
+Build description path: /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/XCBuildData/447f48712f0d790ac3c4df05abafa5d1.xcbuilddata
+CreateBuildDirectory /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex
+    cd /Users/runner/work/swap-route/swap-route/app/SwapRoute.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+    cd /Users/runner/work/swap-route/swap-route/app/SwapRoute.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/swap-route/swap-route/app/d/Build/Products
+    cd /Users/runner/work/swap-route/swap-route/app/SwapRoute.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swap-route/swap-route/app/d/Build/Products
+
+CreateBuildDirectory /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/swap-route/swap-route/app/SwapRoute.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute-77646acaa609139fba3537b31cca5abf-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/swap-route/swap-route/app/SwapRoute.xcodeproj
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute-77646acaa609139fba3537b31cca5abf-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos
+    cd /Users/runner/work/swap-route/swap-route/app/SwapRoute.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyStaticMetadataFileList (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.hmap (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyMetadataFileList (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-project-headers.hmap (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-own-target-headers.hmap (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-generated-files.hmap (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-target-headers.hmap (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-non-framework-target-headers.hmap (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_const_extract_protocols.json (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftConstValuesFileList (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.LinkFileList (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-OutputFileMap.json (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    write-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-OutputFileMap.json
+
+MkDir /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /bin/mkdir -p /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app
+
+MkDir /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/unthinned (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /bin/mkdir -p /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /bin/mkdir -p /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned
+
+CpResource /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/shim.js /Users/runner/work/swap-route/swap-route/app/shim.js (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/swap-route/swap-route/app/shim.js /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app
+
+GenerateAssetSymbols /Users/runner/work/swap-route/swap-route/app/Assets.xcassets (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/swap-route/swap-route/app/Assets.xcassets --compile /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphoneos --bundle-identifier tw.roog125.swaproute --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app /Users/runner/work/swap-route/swap-route/app/Assets.xcassets (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/swap-route/swap-route/app/Assets.xcassets --compile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphoneos
+/* com.apple.actool.compilation-results */
+/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver SwapRoute normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwapRoute -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -F /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-generated-files.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-own-target-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-project-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h -working-directory /Users/runner/work/swap-route/swap-route/app -no-emit-module-separately-wmo
+
+SwiftDriver\ Compilation SwapRoute normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwapRoute -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -F /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-generated-files.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-own-target-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-project-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h -working-directory /Users/runner/work/swap-route/swap-route/app -no-emit-module-separately-wmo
+
+SwiftCompile normal arm64 Compiling\ App.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/swap-route/swap-route/app/App.swift /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'SwapRoute' from project 'SwapRoute')
+CompileSwift normal arm64 (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    
+
+LinkAssetCatalog /Users/runner/work/swap-route/swap-route/app/Assets.xcassets (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-linkAssetCatalog --thinned /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app --plist-output /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/AppIcon60x60@2x.png (in target 'SwapRoute' from project 'SwapRoute')
+note: Emplaced /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Assets.car (in target 'SwapRoute' from project 'SwapRoute')
+note: Emplaced /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/AppIcon76x76@2x~ipad.png (in target 'SwapRoute' from project 'SwapRoute')
+
+ProcessInfoPlistFile /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Info.plist /Users/runner/work/swap-route/swap-route/app/Info.plist (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-infoPlistUtility /Users/runner/work/swap-route/swap-route/app/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Info.plist
+
+SwiftDriverJobDiscovery normal arm64 Compiling App.swift, GeneratedAssetSymbols.swift (in target 'SwapRoute' from project 'SwapRoute')
+
+SwiftDriver\ Compilation\ Requirements SwapRoute normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwapRoute -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -F /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-generated-files.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-own-target-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-project-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h -working-directory /Users/runner/work/swap-route/swap-route/app -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/SwapRoute-Swift.h /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h -o /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/SwapRoute-Swift.h
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.abi.json (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.abi.json /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftdoc (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftdoc /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftsourceinfo (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftsourceinfo /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Ld /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute normal (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -Os -L/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -F/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -filelist /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule -o /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute
+
+GenerateDSYMFile /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app.dSYM /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute -o /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app.dSYM
+
+ExtractAppIntentsMetadata (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name SwapRoute --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier tw.roog125.swaproute --output /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute --dependency-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_dependency_info.dat --stringsdata-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList --metadata-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-27 07:13:12.402 appintentsmetadataprocessor[17484:45222] Starting appintentsmetadataprocessor export
+2026-12-27 07:13:12.417 appintentsmetadataprocessor[17484:45222] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Frameworks --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/PlugIns --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SystemExtensions --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Extensions --platform iphoneos --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Info.plist --temp-dir-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/ssu --bundle-id tw.roog125.swaproute --product-path /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app --extracted-metadata-path /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Metadata.appintents --metadata-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyMetadataFileList --archive-ssu-assets
+2026-12-27 07:13:12.506 appintentsnltrainingprocessor[17485:45234] Parsing options for appintentsnltrainingprocessor
+2026-12-27 07:13:12.509 appintentsnltrainingprocessor[17485:45234] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app
+
+Validate /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-validationUtility /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /usr/bin/touch -c /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'SwapRoute' from project 'SwapRoute')
+** BUILD SUCCEEDED **
+
