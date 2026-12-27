@@ -39,8 +39,8 @@ async function plan(){const L=store.get('swap-last');if(!L?.stops)throw Error('�
   return[a,...T,e].filter((n,i,l)=>!i||n.id!==l[i-1].id)}
 const TR={costing:'motorcycle',shape_match:'walk_or_snap',filters:{action:'include',attributes:['shape','edge.id','edge.length','edge.names','edge.bridge','edge.tunnel','edge.lane_count','edge.road_class','edge.use','edge.begin_heading','edge.end_heading','edge.begin_shape_index','edge.end_shape_index','node.intersecting_edge.begin_heading','node.intersecting_edge.driveability','node.intersecting_edge.use']}};
 // 道路服務偶有逾時或忙線：自動重試，至多三次
-// 實地回報之修正：地圖資料未標示、機車須走橋下側車道之處。m 為橋上主線、s 為側車道、a 與 z 為分岔及匯回處
-const FIX=[{m:[24.306681,120.679184],s:[24.306698,120.679137],a:[24.309285,120.680141],z:[24.304407,120.678728]},{m:[24.30643,120.679198],s:[24.306412,120.679254],a:[24.30423,120.67882],z:[24.309023,120.680188]}];
+// 實地回報之修正：主線禁行機車、須走橋下側車道之處。m 為橋上主線、s 為側車道、a 與 z 為分岔及匯回處
+const FIX=[{m:[24.310704,120.680276],s:[24.310709,120.680216],a:[24.313344,120.680581],z:[24.309571,120.680163]},{m:[24.312183,120.680536],s:[24.312175,120.680623],a:[24.309547,120.680269],z:[24.313311,120.680668]}];
 const mend=async(ask,l)=>{const r=await ask(l),F=r.trip.legs.map(g=>{const P=dec(g.shape),M={P,K:P.map((_,i)=>i)},at=p=>nearest(M,p);return FIX.filter(f=>at(f.m).d<.0015&&at(f.a).d<.0015).sort((a,b)=>at(a.m).k-at(b.m).k)});if(!F.some(x=>x.length))return r;await wait(1100);try{return await ask(l.flatMap((n,i)=>[n,...(F[i]||[]).map(f=>({lat:f.s[0],lon:f.s[1],type:'through',radius:0}))]))}catch{return r}};
 const mark=(M,E)=>{for(const f of FIX){const n=nearest(M,f.s);if(n.d>.002)continue;const a=nearest(M,f.a,n.k-.6,n.k),z=nearest(M,f.z,n.k,n.k+.6);E=E.filter(x=>x.s||x.e||Math.min(Math.abs(x.k-a.k),Math.abs(x.k-z.k))>.08);if(a.d<.02)E.push({k:a.k,t:'請走橋下，不要上橋',u:-1});if(z.d<.02)E.push({k:z.k,y:38,n:''})}return E.sort((a,b)=>a.k-b.k)};
 const again=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>1)throw e;if(!N)tell('連線不穩，重試中…');await wait(2500*(i+1))}};
@@ -61,7 +61,7 @@ const barred=async(g,say)=>{const t=await trace({encoded_polyline:g.shape}),s=de
 // 隧道範圍，及自多車道或主要道路左轉之處
 const HK='請留意兩段式左轉',feat=(R,M,hi=1e9)=>{for(const x of M.E)if((x.y===14||x.y===15)&&!x.c&&x.k<=hi){const n=nearest(R,spot(M,Math.max(0,x.k-.04)));x.h=n.d<.03&&R.E.some(e=>e.g&&n.k>=e.a&&n.k<=e.b)?1:0}
   const G=[];for(const e of R.E)if(e.w){const g=G.at(-1);if(g&&e.a-g[1]<.05)g[1]=e.b;else G.push([e.a,e.b])}for(const g of G){const[a,b]=g.map(q=>nearest(M,spot(R,q),0,hi));if(a.d<.03&&b.d<.03&&b.k>a.k)(M.T??=[]).push([a.k,b.k])}M.T?.sort((a,b)=>a[0]-b[0])};
-async function build(Q){const id='A'+Q.map(s=>s.id).join(),old=store.get('swap-nav');if(old?.id===id&&(Q[0].id!=='me'||nearest(old,[Q[0].p,Q[0].q]).d<.06))return old; // 仍在原路線上者沿用
+async function build(Q){const id='B'+Q.map(s=>s.id).join(),old=store.get('swap-nav');if(old?.id===id&&(Q[0].id!=='me'||nearest(old,[Q[0].p,Q[0].q]).d<.06))return old; // 仍在原路線上者沿用
   const go=(c,l,m=5,o={})=>mend(q=>get(V+'route?json='+encodeURIComponent(JSON.stringify({locations:q,costing:c,costing_options:{[c]:{use_highways:0,use_tolls:0,use_ferry:0,maneuver_penalty:m,...o}}}))),l.map(n=>({lat:n.p,lon:n.q})));
   const legs=[],ban=[],bad=[],alt={P:[],K:[]};let unsure=0;let d=0;for(let i=0;i<Q.length-1;i+=9){tell('規劃機車路線中…');const l=Q.slice(i,i+10);const r=await again(()=>go('motorcycle',l));await wait(1100);let u=null;try{u=await go('motorcycle',l,90);await wait(1100)}catch{}const n=g=>g.maneuvers.filter(m=>TURN[m.type]).length;legs.push(...r.trip.legs.map((g,j)=>{const w=u?.trip.legs[j];return w&&n(w)<=n(g)-3&&w.summary.length<=g.summary.length*1.2?w:g}));try{for(const x of(await go('motor_scooter',l)).trip.legs)for(const p of dec(x.shape)){if(alt.P.length)d+=far1(alt.P.at(-1),p);alt.P.push(p);alt.K.push(d)}}catch{}await wait(1100);
     // 含禁行機車路段者，該段改採普通重型機車可行駛之路線
