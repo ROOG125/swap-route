@@ -1,0 +1,293 @@
+# 換電導航 App：以雲端 Mac 製作未簽署之安裝檔，並於模擬器試跑
+name: app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/app.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: files
+        run: |
+          mkdir -p app/Assets.xcassets/AppIcon.appiconset out && cd app
+          cat > project.yml <<'EOF'
+          name: SwapRoute
+          options: {bundleIdPrefix: tw.roog125}
+          targets:
+            SwapRoute:
+              type: application
+              platform: iOS
+              deploymentTarget: "16.0"
+              sources: [App.swift, Assets.xcassets, {path: shim.js, buildPhase: resources}]
+              settings:
+                base: {PRODUCT_BUNDLE_IDENTIFIER: tw.roog125.swaproute, SWIFT_VERSION: "5.0", TARGETED_DEVICE_FAMILY: "1", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, CODE_SIGNING_ALLOWED: "NO"}
+              info:
+                path: Info.plist
+                properties:
+                  CFBundleDisplayName: 換電導航
+                  CFBundleDevelopmentRegion: zh-Hant
+                  CFBundleShortVersionString: "1.0"
+                  CFBundleVersion: "1"
+                  UILaunchScreen: {}
+                  UIRequiresFullScreen: true
+                  UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+                  NSLocationWhenInUseUsageDescription: 用於顯示目前位置及導航。
+                  WKAppBoundDomains: [roog125.github.io]
+                  LSApplicationQueriesSchemes: [shortcuts, comgooglemaps]
+                  ITSAppUsesNonExemptEncryption: false
+          EOF
+          cat > shim.js <<'EOF'
+          (()=>{const H=window.webkit?.messageHandlers?.app;if(!H||window.top!==window)return;const post=o=>H.postMessage(o);
+          try{if(/nav\.html/.test(location.pathname))localStorage.setItem('swap-voice','true')}catch{}
+          // 報路錄音：交由 App 播放
+          let seq=0,cur=null;const louder=async b=>{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,x=await new C(1,1,24000).decodeAudioData(await b.arrayBuffer()),s=x.getChannelData(0),r=new ArrayBuffer(44+s.length*2),d=new DataView(r),w=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');d.setUint32(4,36+s.length*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,24000,true);d.setUint32(28,48000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,s.length*2,true);for(let i=0;i<s.length;i++)d.setInt16(44+i*2,Math.tanh(s[i]*2.2)*31000,true);return new Blob([r],{type:'audio/wav'})};
+          const b64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+          window.Audio=class{constructor(u){this.src=u||'';this.paused=true;this.volume=1;this.onplaying=this.onended=null}
+          setAttribute(k,v){if(k==='src')this.src=v}getAttribute(k){return k==='src'?this.src||null:null}removeAttribute(k){if(k==='src')this.src=''}load(){}addEventListener(){}
+          pause(){if(!this.paused&&cur?.a===this){post({t:'stop'});cur=null}this.paused=true}
+          async play(){const id=++seq,b=await(await fetch(this.src)).blob();if(id!==seq)return;if(b.type==='audio/wav'&&b.size<2000){setTimeout(()=>this.onended?.(),50);return}let z=b;if(b.type!=='audio/wav')try{z=await louder(b)}catch{}const d=await b64(z);if(id!==seq)return;this.paused=false;cur={id,a:this};post({t:'play',id,d})}};
+          // 系統語音：交由 App 朗讀
+          const S={speaking:false,pending:false,paused:false,onvoiceschanged:null,getVoices:()=>[{lang:'zh-TW',name:'App',localService:true,default:true}],resume(){},pause(){},addEventListener(){},cancel(){if(cur?.u){post({t:'stop'});const u=cur.u;cur=null;S.speaking=false;setTimeout(()=>u.onerror?.({error:'canceled'}))}},speak(u){const id=++seq;cur={id,u};S.speaking=true;post({t:'say',id,s:u.text,r:u.rate||1})}};
+          try{Object.defineProperty(window,'speechSynthesis',{value:S,configurable:true})}catch{}window.SpeechSynthesisUtterance=class{constructor(t){this.text=t;this.rate=1;this.lang='zh-TW'}};
+          // 定位：交由 App 提供
+          let last=null,wid=0;const W=new Map(),err=(c,m)=>({code:c,message:m,PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3});
+          const G={watchPosition(f,e){W.set(++wid,{f,e});post({t:'gps',on:1});if(last&&Date.now()-last.timestamp<3000)setTimeout(f,0,last);return wid},clearWatch(i){W.delete(i);if(!W.size)post({t:'gps',on:0})},getCurrentPosition(f,e,o={}){if(last&&Date.now()-last.timestamp<=(o.maximumAge||0)){setTimeout(f,0,last);return}let i,t;const done=()=>{clearTimeout(t);G.clearWatch(i)};last=null;i=G.watchPosition(p=>{done();f(p)},x=>{done();e?.(x)});if(o.timeout<1e7)t=setTimeout(()=>{done();e?.(err(3,'timeout'))},o.timeout)}};
+          try{Object.defineProperty(navigator,'geolocation',{value:G,configurable:true})}catch{}
+          window.__app={ev(k,id){if(!cur||cur.id!==id)return;const c=cur;if(k==='start'){c.a?.onplaying?.();c.u?.onstart?.()}else{cur=null;S.speaking=false;if(c.a){c.a.paused=true;c.a.onended?.()}c.u?.onend?.()}},
+          pos(a){last={coords:{latitude:a[0],longitude:a[1],accuracy:a[2],speed:a[3]<0?null:a[3],heading:a[4]<0?null:a[4],altitude:null,altitudeAccuracy:null},timestamp:Date.now()};for(const w of[...W.values()])w.f(last)},deny(c){for(const w of[...W.values()])w.e?.(err(c,'denied'))}};
+          // 有效期限及更新
+          addEventListener('DOMContentLoaded',()=>{const E=window.__exp;if(!E)return;const d=new Date(E),p=n=>String(n).padStart(2,'0'),n=Math.floor((d-Date.now())/864e5),host=document.querySelector('#bot')||document.body,b=document.createElement('div');b.className='r r2';b.innerHTML=`<button id="appup" style="flex:1;font:inherit;font-weight:600;min-height:48px;border-radius:8px;padding:8px;${n<3?'color:#b3261e':''}">有效期限 ${d.getFullYear()-1911}/${p(d.getMonth()+1)}/${p(d.getDate())}（剩 ${Math.max(0,n)} 天），按此更新</button>`;host.append(b);b.firstChild.onclick=()=>post({t:'open',u:'shortcuts://run-shortcut?name='+encodeURIComponent('更新導航')})})})();
+          EOF
+          cat > App.swift <<'EOF'
+          import UIKit
+          import WebKit
+          import AVFoundation
+          import CoreLocation
+
+          let home = "https://roog125.github.io/swap-route/"
+
+          @main class AppDelegate: UIResponder, UIApplicationDelegate {
+            var window: UIWindow?
+            func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+              window = UIWindow(frame: UIScreen.main.bounds)
+              window?.rootViewController = Main()
+              window?.makeKeyAndVisible()
+              return true
+            }
+          }
+
+          final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
+            var web: WKWebView!
+            let gps = CLLocationManager()
+            let tts = AVSpeechSynthesizer()
+            var player: AVAudioPlayer?
+            var now = 0
+            var wantGps = false
+            let test = ProcessInfo.processInfo.arguments.contains("-autotest")
+
+            override func viewDidLoad() {
+              super.viewDidLoad()
+              view.backgroundColor = UIColor(red: 0.04, green: 0.36, blue: 0.68, alpha: 1)
+              let c = WKWebViewConfiguration()
+              c.allowsInlineMediaPlayback = true
+              c.mediaTypesRequiringUserActionForPlayback = []
+              c.limitsNavigationsToAppBoundDomains = true
+              var js = (try? String(contentsOf: Bundle.main.url(forResource: "shim", withExtension: "js")!, encoding: .utf8)) ?? ""
+              if let t = expiry() { js = "window.__exp=\(Int(t.timeIntervalSince1970 * 1000));" + js }
+              c.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+              c.userContentController.add(self, name: "app")
+              web = WKWebView(frame: view.bounds, configuration: c)
+              web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+              web.scrollView.contentInsetAdjustmentBehavior = .never
+              web.navigationDelegate = self
+              web.uiDelegate = self
+              web.allowsBackForwardNavigationGestures = true
+              view.addSubview(web)
+              gps.delegate = self
+              gps.desiredAccuracy = kCLLocationAccuracyBestForNavigation
+              gps.activityType = .otherNavigation
+              gps.pausesLocationUpdatesAutomatically = false
+              tts.delegate = self
+              UIApplication.shared.isIdleTimerDisabled = true
+              web.load(URLRequest(url: URL(string: home)!))
+            }
+
+            // 簽署之有效期限
+            func expiry() -> Date? {
+              if test { return Date().addingTimeInterval(6.5 * 86400) }
+              guard let u = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"), let d = try? Data(contentsOf: u),
+                let a = d.range(of: Data("<?xml".utf8)), let b = d.range(of: Data("</plist>".utf8)),
+                let p = try? PropertyListSerialization.propertyList(from: d.subdata(in: a.lowerBound..<b.upperBound), format: nil) as? [String: Any]
+              else { return nil }
+              return p["ExpirationDate"] as? Date
+            }
+
+            func run(_ s: String) { DispatchQueue.main.async { self.web.evaluateJavaScript(s, completionHandler: nil) } }
+            func log(_ s: String) {
+              guard test else { return }
+              let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("log.txt")
+              let old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""
+              try? (old + s + "\n").write(to: u, atomically: true, encoding: .utf8)
+            }
+
+            // 報路時其他 App 之音樂降低音量，結束後恢復；不受靜音開關影響
+            func begin() {
+              let s = AVAudioSession.sharedInstance()
+              do {
+                try s.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+                try s.setActive(true)
+                log("session \(s.category.rawValue) \(s.categoryOptions.rawValue)")
+              } catch { log("session error \(error)") }
+            }
+            func finish(_ id: Int, _ tell: Bool = true) {
+              if tell { run("__app.ev('end',\(id))") }
+              DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                guard self.now == id, self.player?.isPlaying != true, !self.tts.isSpeaking else { return }
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+              }
+            }
+            func halt() {
+              player?.delegate = nil
+              player?.stop()
+              player = nil
+              if tts.isSpeaking { tts.stopSpeaking(at: .immediate) }
+            }
+
+            func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+              guard m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.host == "roog125.github.io", let o = m.body as? [String: Any], let t = o["t"] as? String else { return }
+              let id = o["id"] as? Int ?? 0
+              switch t {
+              case "play":
+                halt()
+                now = id
+                guard let s = o["d"] as? String, let d = Data(base64Encoded: s) else { return finish(id) }
+                begin()
+                do {
+                  let p = try AVAudioPlayer(data: d)
+                  p.delegate = self
+                  player = p
+                  let ok = p.play()
+                  log("play \(id) \(p.duration) \(ok)")
+                  if ok { run("__app.ev('start',\(id))") } else { finish(id) }
+                } catch { log("play error \(error)"); finish(id) }
+              case "say":
+                halt()
+                now = id
+                begin()
+                let u = AVSpeechUtterance(string: o["s"] as? String ?? "")
+                u.voice = AVSpeechSynthesisVoice(language: "zh-TW")
+                u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
+                tts.speak(u)
+                log("say \(id) \(u.speechString)")
+              case "stop":
+                halt()
+                finish(now, false)
+              case "gps":
+                wantGps = (o["on"] as? Int ?? 0) == 1
+                if !wantGps { gps.stopUpdatingLocation(); return }
+                switch gps.authorizationStatus {
+                case .notDetermined: gps.requestWhenInUseAuthorization()
+                case .denied, .restricted: run("__app.deny(1)")
+                default: gps.startUpdatingLocation()
+                }
+              case "open":
+                if let s = o["u"] as? String, let u = URL(string: s), u.scheme == "shortcuts" { UIApplication.shared.open(u) }
+              default: break
+              }
+            }
+
+            func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully f: Bool) { log("end \(now)"); finish(now) }
+            func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) { run("__app.ev('start',\(now))") }
+            func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { finish(now) }
+
+            func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+              guard wantGps else { return }
+              switch m.authorizationStatus {
+              case .authorizedAlways, .authorizedWhenInUse: m.startUpdatingLocation()
+              case .denied, .restricted: run("__app.deny(1)")
+              default: break
+              }
+            }
+            func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) {
+              guard let p = l.last, p.horizontalAccuracy >= 0, abs(p.timestamp.timeIntervalSinceNow) < 10 else { return }
+              run("__app.pos([\(p.coordinate.latitude),\(p.coordinate.longitude),\(p.horizontalAccuracy),\(p.speed),\(p.course)])")
+            }
+            func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {}
+
+            // 其他網站及地圖 App 於外部開啟
+            func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler h: @escaping (WKNavigationActionPolicy) -> Void) {
+              guard let u = a.request.url else { return h(.cancel) }
+              if a.targetFrame?.isMainFrame == false { return h(.allow) }
+              if u.host == "roog125.github.io" && a.targetFrame != nil || u.scheme == "about" || u.scheme == "blob" { return h(.allow) }
+              if a.navigationType == .linkActivated || a.targetFrame == nil || u.scheme != "https" { UIApplication.shared.open(u) }
+              h(.cancel)
+            }
+            func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
+              if let u = a.request.url { UIApplication.shared.open(u) }
+              return nil
+            }
+            func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { retry(e) }
+            func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { retry(e) }
+            func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+            func retry(_ e: Error) {
+              log("load error \(e)")
+              if (e as NSError).code == NSURLErrorCancelled || (e as NSError).code == 102 { return }
+              let a = UIAlertController(title: "無法載入", message: "請確認網路後重試。", preferredStyle: .alert)
+              a.addAction(UIAlertAction(title: "重試", style: .default) { _ in self.web.load(URLRequest(url: URL(string: home)!)) })
+              present(a, animated: true)
+            }
+            func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+              log("loaded \(w.url?.absoluteString ?? "")")
+              guard test else { return }
+              if w.url?.path.hasSuffix("nav.html") == true {
+                for t in stride(from: 5.0, through: 170, by: 5) {
+                  DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+                    w.evaluateJavaScript("(()=>{const b=document.getElementById('sim');if(b&&!b.hidden&&!window.__t){window.__t=1;b.click()}return document.getElementById('dist').textContent+'|'+document.getElementById('what').textContent+'|'+(document.getElementById('appup')?.textContent||'')+'|'+(window.clips||[]).join(',')+'|sw:'+!!navigator.serviceWorker+'|mode:'+localStorage.getItem('swap-voice')})()") { r, e in self.log("\(Int(t)) \(r ?? e ?? "nil")") }
+                  }
+                }
+              } else {
+                w.evaluateJavaScript("localStorage.setItem('swap-last',JSON.stringify(\(testRoute)));navigator.geolocation.getCurrentPosition(p=>{window.__g=p.coords.latitude+','+p.coords.longitude},e=>{window.__g='err'+e.code},{timeout:9000});1") { r, e in self.log("home \(r ?? e ?? "nil")") }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+                  w.evaluateJavaScript("(()=>{const g=window.__g;setTimeout(()=>location.href='nav.html',9000);return g})()") { r, _ in self.log("gps \(r ?? "nil")") }
+                }
+              }
+            }
+            let testRoute = #"{"f": ["台中市", "后里區"], "t": ["苗栗縣", "苗栗市"], "addr": "", "range": 60, "pct": 100, "gps": null, "v": 2, "stops": ["8ceb90f0"]}"#
+          }
+          EOF
+          sips -s format jpeg ../icon-512.png --out i.jpg && sips -z 1024 1024 -s format png i.jpg --out Assets.xcassets/AppIcon.appiconset/i.png
+          echo '{"info":{"version":1,"author":"xcode"}}' > Assets.xcassets/Contents.json
+          echo '{"images":[{"idiom":"universal","platform":"ios","size":"1024x1024","filename":"i.png"}],"info":{"version":1,"author":"xcode"}}' > Assets.xcassets/AppIcon.appiconset/Contents.json
+          brew install xcodegen && xcodegen
+      - name: build
+        run: |
+          cd app && set -o pipefail
+          xcodebuild -project SwapRoute.xcodeproj -scheme SwapRoute -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath d CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../out/build.txt | tail -30
+          mkdir Payload && cp -R d/Build/Products/Release-iphoneos/SwapRoute.app Payload/ && zip -qry ../out/SwapRoute.ipa Payload
+      - name: test
+        continue-on-error: true
+        run: |
+          cd app && set -o pipefail
+          xcodebuild -project SwapRoute.xcodeproj -scheme SwapRoute -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath s CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -5
+          D=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $D && xcrun simctl bootstatus $D
+          xcrun simctl install $D s/Build/Products/Debug-iphonesimulator/SwapRoute.app
+          xcrun simctl privacy $D grant location tw.roog125.swaproute
+          xcrun simctl location $D set 24.3151,120.7239
+          xcrun simctl launch $D tw.roog125.swaproute -autotest
+          sleep 15; xcrun simctl io $D screenshot ../out/1.png
+          sleep 100; xcrun simctl io $D screenshot ../out/2.png
+          sleep 90; xcrun simctl io $D screenshot ../out/3.png
+          cp "$(xcrun simctl get_app_container $D tw.roog125.swaproute data)/Documents/log.txt" ../out/log.txt
+      - name: save
+        if: always()
+        run: |
+          tail -c 60000 out/build.txt > out/b.txt; mv out/b.txt out/build.txt
+          cd out && git init -q -b app && git add -A && git -c user.name=app -c user.email=app@users.noreply.github.com commit -qm "App 安裝檔"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app
