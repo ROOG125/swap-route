@@ -39,6 +39,10 @@ async function plan(){const L=store.get('swap-last');if(!L?.stops)throw Error('�
   return[a,...T,e].filter((n,i,l)=>!i||n.id!==l[i-1].id)}
 const TR={costing:'motorcycle',shape_match:'walk_or_snap',filters:{action:'include',attributes:['shape','edge.id','edge.length','edge.names','edge.bridge','edge.tunnel','edge.lane_count','edge.road_class','edge.use','edge.begin_heading','edge.end_heading','edge.begin_shape_index','edge.end_shape_index','node.intersecting_edge.begin_heading','node.intersecting_edge.driveability','node.intersecting_edge.use']}};
 // 道路服務偶有逾時或忙線：自動重試，至多三次
+// 實地回報之修正：地圖資料未標示、機車須走橋下側車道之處。m 為橋上主線、s 為側車道、a 與 z 為分岔及匯回處
+const FIX=[{m:[24.306681,120.679184],s:[24.306698,120.679137],a:[24.309285,120.680141],z:[24.304407,120.678728]},{m:[24.30643,120.679198],s:[24.306412,120.679254],a:[24.30423,120.67882],z:[24.309023,120.680188]}];
+const mend=async(ask,l)=>{const r=await ask(l),F=r.trip.legs.map(g=>{const P=dec(g.shape),M={P,K:P.map((_,i)=>i)},at=p=>nearest(M,p);return FIX.filter(f=>at(f.m).d<.0015&&at(f.a).d<.0015).sort((a,b)=>at(a.m).k-at(b.m).k)});if(!F.some(x=>x.length))return r;await wait(1100);try{return await ask(l.flatMap((n,i)=>[n,...(F[i]||[]).map(f=>({lat:f.s[0],lon:f.s[1],type:'through',radius:0}))]))}catch{return r}};
+const mark=(M,E)=>{for(const f of FIX){const n=nearest(M,f.s);if(n.d>.002)continue;const a=nearest(M,f.a,n.k-.6,n.k),z=nearest(M,f.z,n.k,n.k+.6);E=E.filter(x=>x.s||x.e||Math.min(Math.abs(x.k-a.k),Math.abs(x.k-z.k))>.08);if(a.d<.02)E.push({k:a.k,t:'請走橋下，不要上橋',u:-1});if(z.d<.02)E.push({k:z.k,y:38,n:''})}return E.sort((a,b)=>a.k-b.k)};
 const again=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>1)throw e;if(!N)tell('連線不穩，重試中…');await wait(2500*(i+1))}};
 const trace=o=>again(()=>get(V+'trace_attributes',{method:'POST',body:JSON.stringify({...o,...TR})}));
 const turns=(l,base)=>{let c=0;const E=[],D=dec(l.shape).reduce((a,p,j,s)=>j?a+far1(s[j-1],p):0,0),m0=D/(l.maneuvers.reduce((a,m)=>a+m.length,0)||1);for(const m of l.maneuvers){if(TURN[m.type])E.push({k:base+Math.min(c*m0,D-.001),y:m.type,n:(l=>l.find(x=>/([路街]|大道|段)$/.test(x))||l.find(x=>/[^\d]/.test(x))||'')(m.begin_street_names||m.street_names||[])});c+=m.length}const z=l.maneuvers.at(-1).type;return{E,D,z:z===5?'右側':z===6?'左側':''}};
@@ -57,8 +61,8 @@ const barred=async(g,say)=>{const t=await trace({encoded_polyline:g.shape}),s=de
 // 隧道範圍，及自多車道或主要道路左轉之處
 const HK='請留意兩段式左轉',feat=(R,M,hi=1e9)=>{for(const x of M.E)if((x.y===14||x.y===15)&&!x.c&&x.k<=hi){const n=nearest(R,spot(M,Math.max(0,x.k-.04)));x.h=n.d<.03&&R.E.some(e=>e.g&&n.k>=e.a&&n.k<=e.b)?1:0}
   const G=[];for(const e of R.E)if(e.w){const g=G.at(-1);if(g&&e.a-g[1]<.05)g[1]=e.b;else G.push([e.a,e.b])}for(const g of G){const[a,b]=g.map(q=>nearest(M,spot(R,q),0,hi));if(a.d<.03&&b.d<.03&&b.k>a.k)(M.T??=[]).push([a.k,b.k])}M.T?.sort((a,b)=>a[0]-b[0])};
-async function build(Q){const id='9'+Q.map(s=>s.id).join(),old=store.get('swap-nav');if(old?.id===id&&(Q[0].id!=='me'||nearest(old,[Q[0].p,Q[0].q]).d<.06))return old; // 仍在原路線上者沿用
-  const go=(c,l,m=5,o={})=>get(V+'route?json='+encodeURIComponent(JSON.stringify({locations:l.map(n=>({lat:n.p,lon:n.q})),costing:c,costing_options:{[c]:{use_highways:0,use_tolls:0,use_ferry:0,maneuver_penalty:m,...o}}})));
+async function build(Q){const id='A'+Q.map(s=>s.id).join(),old=store.get('swap-nav');if(old?.id===id&&(Q[0].id!=='me'||nearest(old,[Q[0].p,Q[0].q]).d<.06))return old; // 仍在原路線上者沿用
+  const go=(c,l,m=5,o={})=>mend(q=>get(V+'route?json='+encodeURIComponent(JSON.stringify({locations:q,costing:c,costing_options:{[c]:{use_highways:0,use_tolls:0,use_ferry:0,maneuver_penalty:m,...o}}}))),l.map(n=>({lat:n.p,lon:n.q})));
   const legs=[],ban=[],bad=[],alt={P:[],K:[]};let unsure=0;let d=0;for(let i=0;i<Q.length-1;i+=9){tell('規劃機車路線中…');const l=Q.slice(i,i+10);const r=await again(()=>go('motorcycle',l));await wait(1100);let u=null;try{u=await go('motorcycle',l,90);await wait(1100)}catch{}const n=g=>g.maneuvers.filter(m=>TURN[m.type]).length;legs.push(...r.trip.legs.map((g,j)=>{const w=u?.trip.legs[j];return w&&n(w)<=n(g)-3&&w.summary.length<=g.summary.length*1.2?w:g}));try{for(const x of(await go('motor_scooter',l)).trip.legs)for(const p of dec(x.shape)){if(alt.P.length)d+=far1(alt.P.at(-1),p);alt.P.push(p);alt.K.push(d)}}catch{}await wait(1100);
     // 含禁行機車路段者，該段改採普通重型機車可行駛之路線
     for(let j=0;j<l.length-1;j++){const say=p=>tell(`查核機車禁行路段中（第 ${i+j+1} 段／共 ${Q.length-1} 段，${Math.round(p*100)}%）…`);say(0);try{const b=await barred(legs[i+j],say);if(b){await wait(1100);try{legs[i+j]=(await again(()=>go('motor_scooter',[l[j],l[j+1]],30,{use_primary:1}))).trip.legs[0];ban.push(...b)}catch{bad.push(...b.length?b:['未命名道路'])}}}catch{unsure=1}await wait(1100)}}
@@ -68,7 +72,7 @@ async function build(Q){const id='9'+Q.map(s=>s.id).join(),old=store.get('swap-n
   const B=detect(R,W).map(b=>b.u&&alt.P.length&&![.08,.12,.16].every(x=>nearest(alt,spot(R,b.k+x)).d<.003)?{...b,t:'前方有橋，請看路牌',u:0}:b);
   // 依各段起點里程換算轉彎及換電站位置
   const E=[];let base=0;legs.forEach((l,i)=>{const t=turns(l,base);E.push(...t.E);base+=t.D;E.push({k:base,s:i+1,e:i===legs.length-1,g:Q[i+1].g,n:Q[i+1].n,z:t.z})});
-  const q=R.K.at(-1)/base;E.forEach(x=>x.k*=q);for(const t of bends(R))if(!E.some(x=>x.y&&Math.abs(x.k-t.k)<.1))E.push(t);for(const b of B)E.push({k:b.k,t:b.t,u:b.u});E.sort((a,b)=>a.k-b.k);
+  const q=R.K.at(-1)/base;E.forEach(x=>x.k*=q);for(const t of bends(R))if(!E.some(x=>x.y&&Math.abs(x.k-t.k)<.1))E.push(t);for(const b of B)E.push({k:b.k,t:b.t,u:b.u});E.splice(0,E.length,...mark(R,E));
   const fast=R.E.filter(x=>x.n.some(n=>FAST.test(n))).reduce((a,x)=>a+x.b-x.a,0),o={id,P:R.P.map(p=>p.map(x=>+x.toFixed(6))),K:R.K.map(x=>+x.toFixed(4)),E,fast,ban:[...new Set(ban)],bad:[...new Set(bad)],unsure,Q:Q.map(s=>({n:s.n,p:s.p,q:s.q}))};feat(R,o);store.set('swap-nav',o);return o}
 // 錄音語音：以播放音檔方式報路，不受 iPhone 靜音開關影響。站名僅顯示於畫面
 const vox=new Audio;vox.setAttribute('playsinline','');let VOX=null;
@@ -120,14 +124,14 @@ const key=x=>x.k.toFixed(4)+(x.t||x.y||'s');
 let full=null,ses=0,home=null,busy=0,next=0,gapT=20000;
 const swapTo=M=>{N=M;for(const m of[map,mini])m?.getSource?.('way')?.setData(geo(N.P))};
 async function reroute(p,h){const O=N,me=ses,x0=O.E.find(x=>x.s&&x.k>k+.02);if(!x0)return;busy=1;gapT=Date.now()-next<60000?Math.min(60000,gapT*1.5):20000;next=Date.now()+gapT;try{
-  const to=O.Q.length===2||x0.e?O.Q.at(-1):O.Q[x0.s],r=await get(V+'route',{method:'POST',body:JSON.stringify({locations:[{lat:+p[0].toFixed(5),lon:+p[1].toFixed(5),...(h==null?{}:{heading:Math.round(h)%360,heading_tolerance:60})},{lat:to.p,lon:to.q}],costing:'motor_scooter',costing_options:{motor_scooter:{use_highways:0,use_tolls:0,use_ferry:0,use_primary:1,maneuver_penalty:60}}})},12000);
+  const to=O.Q.length===2||x0.e?O.Q.at(-1):O.Q[x0.s],r=await mend(q=>get(V+'route',{method:'POST',body:JSON.stringify({locations:q,costing:'motor_scooter',costing_options:{motor_scooter:{use_highways:0,use_tolls:0,use_ferry:0,use_primary:1,maneuver_penalty:60}}})},12000),[{lat:+p[0].toFixed(5),lon:+p[1].toFixed(5),...(h==null?{}:{heading:Math.round(h)%360,heading_tolerance:60})},{lat:to.p,lon:to.q}]);
   if(!on||me!==ses||!lost)return;const l=r.trip.legs[0],P=dec(l.shape),K=[0];for(let i=1;i<P.length;i++)K.push(K[i-1]+far1(P[i-1],P[i]));const D=K.at(-1),t=turns(l,0),off=D-x0.k;
   O.K.forEach((q,i)=>{if(q>x0.k+.001){P.push(O.P[i]);K.push(q+off)}});
-  const M={...O,P,K,T:(O.T||[]).filter(t=>t[0]>x0.k).map(t=>t.map(q=>q+off)),E:[...t.E,{...x0,k:D,z:t.z},...O.E.filter(x=>x!==x0&&x.k>x0.k+.001).map(x=>({...x,k:x.k+off}))]};
+  const M={...O,P,K,T:(O.T||[]).filter(t=>t[0]>x0.k).map(t=>t.map(q=>q+off)),E:[...t.E,{...x0,k:D,z:t.z},...O.E.filter(x=>x!==x0&&x.k>x0.k+.001).map(x=>({...x,k:x.k+off}))]};M.E=mark(M,M.E);
   swapTo(M);k=0;lost=0;said={...Object.fromEntries(Object.entries(said).filter(([q])=>q[0]==='v')),joined:1,last:Date.now()};card(null);names();talk('路線已更新');
   // 新路段採普通重型機車可行駛之道路；橋樑、隧道及左轉方式於背景查詢，上橋處僅提醒看路牌
   (async()=>{try{const i=K.findIndex(q=>q>=.15),S=P.slice(i,K.findIndex(q=>q>=D-1e-6)+1);if(i<0||S.length<2)return;await wait(1100);const R=trail([await trace({shape:S.map(a=>({lat:a[0],lon:a[1]}))})]);await wait(1100);const B=detect(R,await under(R,()=>{}));if(N!==M)return;for(const t of bends(R)){const n=nearest(M,spot(R,t.k),0,D);if(n.d<.03&&n.k>k+.05&&!M.E.some(x=>x.y&&Math.abs(x.k-n.k)<.1))M.E.push({...t,k:n.k})}
-    for(const b of B){const n=nearest(M,b.p,0,D);if(n.d<.03&&n.k>k+.05)M.E.push({k:n.k,...(b.u>0?{t:'前方有橋，請看路牌',u:0}:{t:b.t,u:b.u})})}M.E.sort((a,b)=>a.k-b.k);feat(R,M,D);names()}catch{}})()
+    for(const b of B){const n=nearest(M,b.p,0,D);if(n.d<.03&&n.k>k+.05)M.E.push({k:n.k,...(b.u>0?{t:'前方有橋，請看路牌',u:0}:{t:b.t,u:b.u})})}M.E=mark(M,M.E);feat(R,M,D);names()}catch{}})()
  }catch{if(on&&me===ses&&lost){next=Date.now()+30000;if(!said.fail){said.fail=1;talk('無法重新規劃路線，請停車後改用 Google 地圖')}}}finally{busy=0}}
 // 比對路線位置：兼顧距離、行進方向與先後順序，避免進出同一道路時錯認
 function match(p,h,s,all){let b={d:9,k:0,h:0,c:99};const go=h!=null&&s>=8,st=N.E.find(x=>x.s&&x.k>k+.02&&!said['v'+x.n])?.k??1e9;for(let i=1;i<N.P.length;i++){if(!all&&(N.K[i]<k-.15||N.K[i-1]>k+.8))continue;const a=N.P[i-1],c=N.P[i],x=Math.cos(a[0]*rad),u=(c[1]-a[1])*x,v=c[0]-a[0],w=(p[1]-a[1])*x,z=p[0]-a[0],t=Math.max(0,Math.min(1,(u*w+v*z)/(u*u+v*v||1))),d=Math.hypot(w-t*u,z-t*v)*111.2;if(d-.2>b.c)continue;const q=N.K[i-1]+t*(N.K[i]-N.K[i-1]),y=brn(a,c),rev=go&&gap(y,h)>120,e=d+(rev?.1:0)+(said.joined?(q<k?Math.min(.05,(k-q)*.5):Math.min(.03,(q-k)*.05))+(q>st+.02?.03:0):0);if(e<b.c)b={d,k:q,h:y,c:e,rev}}return b}
