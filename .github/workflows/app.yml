@@ -265,6 +265,23 @@ jobs:
           sips -s format jpeg ../icon-512.png --out i.jpg && sips -z 1024 1024 -s format png i.jpg --out Assets.xcassets/AppIcon.appiconset/i.png
           echo '{"info":{"version":1,"author":"xcode"}}' > Assets.xcassets/Contents.json
           echo '{"images":[{"idiom":"universal","platform":"ios","size":"1024x1024","filename":"i.png"}],"info":{"version":1,"author":"xcode"}}' > Assets.xcassets/AppIcon.appiconset/Contents.json
+          # 1.1：關閉螢幕或切換至其他 App 時，導航持續報路
+          cat > p.py <<'EOF'
+          def ed(f, L):
+              s = open(f).read()
+              for a, b in L:
+                  assert s.count(a) == 1, (f, a)
+                  s = s.replace(a, b)
+              open(f, 'w').write(s)
+          ed('project.yml', [('MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1"', 'MARKETING_VERSION: "1.1", CURRENT_PROJECT_VERSION: "2"'),
+              ('CFBundleShortVersionString: "1.0"', 'CFBundleShortVersionString: "1.1"'), ('CFBundleVersion: "1"', 'CFBundleVersion: "2"'),
+              ('UILaunchScreen: {}\n', 'UILaunchScreen: {}\n        UIBackgroundModes: [location, audio]\n')])
+          ed('App.swift', [('    c.userContentController.addUserScript(', '    js = "window.__bg=1;" + js\n    c.userContentController.addUserScript('),
+              ('    c.limitsNavigationsToAppBoundDomains = true\n', '    c.limitsNavigationsToAppBoundDomains = true\n    if #available(iOS 17.0, *) { c.preferences.inactiveSchedulingPolicy = .none }\n'),
+              ('    tts.delegate = self\n', '    tts.delegate = self\n    gps.allowsBackgroundLocationUpdates = true\n    gps.showsBackgroundLocationIndicator = true\n    let k = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.hold() }\n    RunLoop.main.add(k, forMode: .common)\n'),
+              ('  func log(_ s: String) {\n    guard test else { return }\n', '  func hold() {\n    guard wantGps, UIApplication.shared.applicationState == .background else { return }\n    web.callAsyncJavaScript("await new Promise(r=>setTimeout(r,1500))", arguments: [:], in: nil, in: .page, completionHandler: nil)\n  }\n  func log(_ s: String) {\n    guard test else { return }\n    let s = "\\(Int(ProcessInfo.processInfo.systemUptime)) \\(["前景", "過渡", "背景"][UIApplication.shared.applicationState.rawValue]) " + s\n')])
+          EOF
+          python3 p.py
           brew install xcodegen && xcodegen
       - name: build
         run: |
@@ -284,7 +301,7 @@ jobs:
           xcrun simctl launch $D tw.roog125.swaproute -autotest
           sleep 15; xcrun simctl io $D screenshot ../out/1.png
           sleep 100; xcrun simctl io $D screenshot ../out/2.png
-          sleep 90; xcrun simctl io $D screenshot ../out/3.png
+          xcrun simctl launch $D com.apple.Preferences; sleep 80; xcrun simctl launch $D tw.roog125.swaproute || true; sleep 5; xcrun simctl io $D screenshot ../out/3.png
           C="$(xcrun simctl get_app_container $D tw.roog125.swaproute data)/Documents"; cp "$C"/* ../out/; xcrun simctl openurl $D https://roog125.github.io/swap-route/nav.html; sleep 60; xcrun simctl io $D screenshot ../out/4.png
       - name: save
         if: always()
