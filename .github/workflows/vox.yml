@@ -1,0 +1,42 @@
+name: vox
+on: {push: {branches: [main], paths: ['.github/workflows/vox.yml']}}
+permissions: {contents: write}
+jobs:
+  vox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp voice3.bin /tmp; sudo apt-get -qq install -y ffmpeg >/dev/null; pip -q install sherpa-onnx==2.0.4 numpy; cd /tmp
+          U=https://github.com/k2-fsa/sherpa-onnx/releases/download; M=sherpa-onnx-zipvoice-distill-int8-zh-en-emilia
+          curl -fsSL $U/tts-models/$M.tar.bz2 | tar xj; curl -fsSLO $U/vocoder-models/vocos_24khz.onnx
+          cat > g.py <<'P'
+          import sherpa_onnx as s,numpy as np,subprocess,json
+          z='sherpa-onnx-zipvoice-distill-int8-zh-en-emilia/'
+          Z=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=z+'tokens.txt',encoder=z+'encoder.int8.onnx',decoder=z+'decoder.int8.onnx',vocoder='vocos_24khz.onnx',data_dir=z+'espeak-ng-data',lexicon=z+'lexicon.txt'),num_threads=4)))
+          b=open('voice3.bin','rb').read();n=int(b[:8]);I={k:(a,l) for k,a,l in json.loads(b[8:8+n])}
+          def ld(k):
+              a,l=I[k];return np.frombuffer(subprocess.run('ffmpeg -v error -i - -ac 1 -ar 24000 -f f32le -'.split(),input=b[8+n+a:8+n+a+l],capture_output=True,check=True).stdout,'float32')
+          q=np.concatenate([np.r_[ld(k),np.zeros(5000)] for k in ('目前沒有網路，無法重新規劃路線','請繼續走橋上，不要下橋','前方有橋，請看路牌')]).astype('float32').tolist()
+          pt='目前没有网路，无法重新规划路线。请继续走桥上，不要下桥。前方有桥，请看路牌。'
+          V=dict(zip((20,25,30,40,50,60,70,80),'二十 二十五 三十 四十 五十 六十 七十 八十'.split()))
+          P={'測速照相':'测速照相','區間測速':'区间测速','車速較快':'车速较快','途中可能下雨，請備妥雨衣':'途中可能下雨，请备妥雨衣'}
+          for k in ('測速照相','區間測速','車速較快'):
+              for v,t in V.items():P[f'{k}，速限{v}公里']=P[k]+'，速限'+t+'公里'
+          ix=[];o=b''
+          for k,t in P.items():
+              for j in range(6):
+                  y=np.array(Z.generate(t+'。',pt,q,24000,speed=(.95,1.0)[j%2],num_steps=8).samples,'float32');i=np.where(np.abs(y)>.006)[0]
+                  if len(i)<4000:continue
+                  y=np.r_[y,np.zeros(4800)][max(0,i[0]-1200):i[-1]+4800].copy();y=y*.162/np.sqrt(np.mean(y[np.abs(y)>.01]**2));m=np.abs(y).max()
+                  if m>.95:y=np.tanh(y/.95)*.95
+                  y[:240]*=np.linspace(0,1,240);y[-2400:]*=np.linspace(1,0,2400)
+                  d=subprocess.run('ffmpeg -v error -f f32le -ar 24000 -ac 1 -i - -c:a libmp3lame -b:a 64k -reservoir 0 -write_xing 0 -id3v2_version 0 -f mp3 -'.split(),input=y.astype('float32').tobytes(),capture_output=True,check=True).stdout
+                  ix.append([k,len(o),len(d)]);o+=d
+              print(k,flush=True)
+          h=json.dumps(ix,ensure_ascii=False,separators=(',',':')).encode();open('takes.bin','wb').write(f'{len(h):08d}'.encode()+h+o)
+          P
+          python3 g.py
+          cd $GITHUB_WORKSPACE; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout -q --orphan vox; git rm -rfq --cached .; mv /tmp/takes.bin .; git add takes.bin; git commit -qm takes; git push -qf origin vox
