@@ -1,0 +1,77 @@
+name: vox
+on: {push: {branches: [main], paths: ['.github/workflows/vox.yml']}}
+permissions: {contents: write}
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp voice3.bin roads3.bin doors.bin /tmp; sudo apt-get -qq install -y ffmpeg >/dev/null; pip -q install sherpa-onnx==2.0.4 numpy pypinyin opencc-python-reimplemented speechmos onnxruntime librosa; cd /tmp
+          U=https://github.com/k2-fsa/sherpa-onnx/releases/download; curl -fsSLO $U/vocoder-models/vocos_24khz.onnx
+          for f in tts-models/sherpa-onnx-zipvoice-distill-int8-zh-en-emilia asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17; do curl -fsSL $U/$f.tar.bz2 | tar xj; done
+          cat > g.py <<'P'
+          import sherpa_onnx as s,numpy as np,subprocess,json,re,sys,os,zlib,librosa
+          from speechmos import dnsmos
+          from pypinyin import lazy_pinyin as lp,Style
+          from opencc import OpenCC
+          cc=OpenCC('tw2s').convert;w,W=int(sys.argv[1]),int(sys.argv[2])
+          z='sherpa-onnx-zipvoice-distill-int8-zh-en-emilia/';Q=os.environ.get('SV','sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/')
+          Z=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=z+'tokens.txt',encoder=z+'encoder.int8.onnx',decoder=z+'decoder.int8.onnx',vocoder='vocos_24khz.onnx',data_dir=z+'espeak-ng-data',lexicon=z+'lexicon.txt'),num_threads=4)))
+          A=s.OfflineRecognizer.from_sense_voice(model=Q+'model.int8.onnx',tokens=Q+'tokens.txt',language='zh',num_threads=4)
+          def pk(f):
+              b=open(f,'rb').read();n=int(b[:8]);return [(k,b[8+n+a:8+n+a+l]) for k,a,l in json.loads(b[8:8+n])]
+          ff=lambda a,x:subprocess.run(('ffmpeg -v error '+a).split(),input=x,capture_output=True,check=True).stdout
+          I=dict(pk('voice3.bin'));ld=lambda k:np.frombuffer(ff('-i - -ac 1 -ar 24000 -f f32le -',I[k]),'float32')
+          q=np.concatenate([np.r_[ld(k),np.zeros(5000)] for k in ('目前沒有網路，無法重新規劃路線','請繼續走橋上，不要下橋','前方有橋，請看路牌')]).astype('float32').tolist()
+          pt='目前没有网路，无法重新规划路线。请继续走桥上，不要下桥。前方有桥，请看路牌。'
+          def hear(y):
+              t=A.create_stream();t.accept_waveform(24000,np.r_[np.zeros(6000),y,np.zeros(6000)].astype('float32'));A.decode_stream(t);return re.sub(r'[^一-鿿]','',t.result.text)
+          def so(p):
+              p=re.sub('([aei])ng$',r'\1n',re.sub('^([zcs])h',r'\1',p));return 'l'+p[1:] if p[0]=='n' and len(p)>1 else p
+          py=lambda t:[so(p) for p in lp(t)]
+          tn=lambda t:[p[-1] for p in lp(t,style=Style.TONE3,neutral_tone_with_five=True,tone_sandhi=True)]
+          def score(y,h,t):
+              d=dnsmos.run(librosa.resample(np.tile(y/np.abs(y).max()*.7,8)[:240000],orig_sr=24000,target_sr=16000),16000)
+              f=librosa.yin(y,fmin=110,fmax=420,sr=24000);e=librosa.feature.rms(y=y,frame_length=2048,hop_length=512)[0];n=min(len(f),len(e));p=np.median(f[:n][e[:n]>.3*e.max()])
+              return d['ovrl_mos']+.6*d['p808_mos']-.12*abs(12*np.log2(p/245))+1.5*np.mean([a==b for a,b in zip(tn(h),tn(t))])
+          R=dict(pk('roads3.bin'));b=open('doors.bin','rb').read();N={}
+          D='后里區 外埔區 神岡區 豐原區 大甲區 三義鄉 銅鑼鄉 苗栗市 公館鄉 頭屋鄉 西湖鄉 造橋鄉 頭份市 竹南鎮 三灣鄉 峨眉鄉 北埔鄉 寶山鄉 竹東鎮 東區 香山區 北區 竹北市 芎林鄉 橫山鄉 新埔鎮 湖口鄉 新豐鄉 關西鎮 楊梅區 龍潭區 平鎮區 中壢區 大溪區'.split()
+          for e in json.loads(zlib.decompress(b[8:8+int(b[:8])],-15)):
+              if e[1] in D and not(e[1] in('東區','北區') and e[0]!='新竹市') and e[5]>30:
+                  for l in zlib.decompress(b[24000+e[4]:24000+e[4]+e[5]],-15).decode().split('\n')[1:]:
+                      m=re.match(r'(.*?(?:大道|[路街]))([一二三四五六七八九十]段)?',l.split('|')[0])
+                      if m:N[m[1]]=N[m[0]]=1
+          N=[k for k in R if k in N or k=='聖賢路'];print(len(N),flush=True)
+          O=[]
+          for k in N[w::W]:
+              old=R[k];t='进入'+cc(k);best=None;c=0
+              for j in range(6):
+                  y=np.array(Z.generate(t+'。',pt,q,24000,speed=(.95,1.0,.9)[j%3],num_steps=8).samples,'float32');i=np.where(np.abs(y)>.006)[0]
+                  if len(i)<4000:continue
+                  y=np.r_[y,np.zeros(4800)][max(0,i[0]-1200):i[-1]+3600].copy();y=y*.162/np.sqrt(np.mean(y[np.abs(y)>.01]**2))
+                  if np.abs(y).max()>.95:y=np.tanh(y/.95)*.95
+                  y[:240]*=np.linspace(0,1,240);y[-2400:]*=np.linspace(1,0,2400);y=y.astype('float32');h=hear(y)
+                  if py(h)!=py(t) or not .13<len(y)/24000/len(t)<.42:continue
+                  v=score(y,h,t);c+=1
+                  if not best or v>best[0]:best=(v,y,h)
+                  if c>1:break
+              O.append([k,int(best is not None),round(float(best[0]),2) if best else 0,best[2] if best else '',(ff('-f f32le -ar 24000 -ac 1 -i - -c:a libmp3lame -b:a 48k -reservoir 0 -write_xing 0 -id3v2_version 0 -f mp3 -',best[1].tobytes()) if best else I['進入']+old).hex()])
+              if len(O)%20==0:print(len(O),sum(o[1] for o in O),flush=True)
+          json.dump(O,open(f'o{w}.json','w'))
+          P
+          python3 g.py ${{ matrix.i }} 16
+      - uses: actions/upload-artifact@v4
+        with: {name: 'o${{ matrix.i }}', path: '/tmp/o*.json'}
+  pack:
+    needs: gen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/o, merge-multiple: true}
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout -q --orphan vox; git rm -rfq --cached .; mkdir t; mv /tmp/o/*.json t; git add t; git commit -qm takes; git push -qf origin vox
