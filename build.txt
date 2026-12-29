@@ -1,0 +1,434 @@
+noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h -import-objc-header /Users/runner/work/swap-route/swap-route/app/hold.h -pch-output-dir /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/PrecompiledHeaders -working-directory /Users/runner/work/swap-route/swap-route/app -no-emit-module-separately-wmo
+
+SwiftGeneratePch normal arm64 Compiling\ bridging\ header (in target 'SwapRoute' from project 'SwapRoute')
+
+PrecompileSwiftBridgingHeader normal arm64 (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling bridging header (in target 'SwapRoute' from project 'SwapRoute')
+
+SwiftCompile normal arm64 Compiling\ App.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/swap-route/swap-route/app/App.swift /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/GeneratedAssetSymbols.swift /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/PrecompiledHeaders/hold.pch (in target 'SwapRoute' from project 'SwapRoute')
+CompileSwift normal arm64 (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    
+
+LinkAssetCatalog /Users/runner/work/swap-route/swap-route/app/Assets.xcassets (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-linkAssetCatalog --thinned /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app --plist-output /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/AppIcon60x60@2x.png (in target 'SwapRoute' from project 'SwapRoute')
+note: Emplaced /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Assets.car (in target 'SwapRoute' from project 'SwapRoute')
+note: Emplaced /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/AppIcon76x76@2x~ipad.png (in target 'SwapRoute' from project 'SwapRoute')
+
+ProcessInfoPlistFile /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Info.plist /Users/runner/work/swap-route/swap-route/app/Info.plist (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-infoPlistUtility /Users/runner/work/swap-route/swap-route/app/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Info.plist
+
+SwiftDriverJobDiscovery normal arm64 Compiling App.swift, GeneratedAssetSymbols.swift (in target 'SwapRoute' from project 'SwapRoute')
+
+SwiftDriver\ Compilation\ Requirements SwapRoute normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwapRoute -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -F /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-generated-files.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-own-target-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute-project-headers.hmap -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h -import-objc-header /Users/runner/work/swap-route/swap-route/app/hold.h -pch-output-dir /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/PrecompiledHeaders -working-directory /Users/runner/work/swap-route/swap-route/app -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/SwapRoute-Swift.h /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute-Swift.h -o /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/DerivedSources/SwapRoute-Swift.h
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftdoc (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftdoc /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.abi.json (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.abi.json /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftsourceinfo (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftsourceinfo /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+ScanDependencies /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.o /Users/runner/work/swap-route/swap-route/app/hold.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    
+    Using response file: /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability @/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.d --serialize-diagnostics /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.dia -c /Users/runner/work/swap-route/swap-route/app/hold.m -o /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.o
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-7V6K2WN8UB1BE6UPBXMAJ88IA.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-7V6K2WN8UB1BE6UPBXMAJ88IA.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-2H6R0I3JXD47TLT2B7HTH9ZWH.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-2H6R0I3JXD47TLT2B7HTH9ZWH.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/TargetConditionals-7NR3HQEZ623O5OHRSFNTN8WQC.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/TargetConditionals-7NR3HQEZ623O5OHRSFNTN8WQC.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-13W4HOJ41IHZX3RVE25EDPR2I.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-13W4HOJ41IHZX3RVE25EDPR2I.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-C7S148MYQ4VCY5MTGXGEL0B9E.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-C7S148MYQ4VCY5MTGXGEL0B9E.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_float-2BP2HLLHWZCRQNUPLJTHR6L76.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_float-2BP2HLLHWZCRQNUPLJTHR6L76.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-T93YP99THPNYR6CBQE2OVJFI.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-T93YP99THPNYR6CBQE2OVJFI.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_iso646-3RXA3MQG6ZM7X1G0XXZERS9KU.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_iso646-3RXA3MQG6ZM7X1G0XXZERS9KU.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-B7HDEQ2F568AKFQT3T4XZC6FS.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-B7HDEQ2F568AKFQT3T4XZC6FS.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-E5GBL9H9NUG5PUFWXPLQ849L4.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-E5GBL9H9NUG5PUFWXPLQ849L4.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_fenv-7ILHYU1IPGQF3AEBBGW89CY3I.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_fenv-7ILHYU1IPGQF3AEBBGW89CY3I.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-IHK28L49ZPLDHDTDZ2X8JSTZ.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-IHK28L49ZPLDHDTDZ2X8JSTZ.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/AvailabilityMacros-8FV49V0IEHIJ6B5G24FZE5SYY.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/AvailabilityMacros-8FV49V0IEHIJ6B5G24FZE5SYY.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-25MIKEK5U3103W6BP2JMJJ6YX.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-25MIKEK5U3103W6BP2JMJJ6YX.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-32K5TNOM2XLC8QA2SHFP6QBIY.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-32K5TNOM2XLC8QA2SHFP6QBIY.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-B8FYC9HOZEMTMCDKG9K9F0H6.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-B8FYC9HOZEMTMCDKG9K9F0H6.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-8LXFWRS3WEECBP3V3C9B3LBKE.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-8LXFWRS3WEECBP3V3C9B3LBKE.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-2CX70LUNNI27T3LIP30TC0STC.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-2CX70LUNNI27T3LIP30TC0STC.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-8KKT4VT1RO700OJT04COE81WX.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-8KKT4VT1RO700OJT04COE81WX.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-8OXYDZW3UVDHI4XCPEZZRYRG0.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-8OXYDZW3UVDHI4XCPEZZRYRG0.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-35GF6MZADYQV25K5MJPVG51BF.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-35GF6MZADYQV25K5MJPVG51BF.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-5GNWHQNHZKNDLBLORUENLXIMY.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-5GNWHQNHZKNDLBLORUENLXIMY.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-5VZKWKB16N1N099JFBEXW0E8A.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-5VZKWKB16N1N099JFBEXW0E8A.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_ctype-DX33GQG1GTHO3DZ5H5S0O3NDN.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_ctype-DX33GQG1GTHO3DZ5H5S0O3NDN.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_setjmp-ED8ZH1ULZ4R0W2UWGQ5MFQBB4.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_setjmp-ED8ZH1ULZ4R0W2UWGQ5MFQBB4.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-BTOGXJGI5TVKXPVH9RJ7QYW0I.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-BTOGXJGI5TVKXPVH9RJ7QYW0I.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_limits-BUHA8B3CS99S7PIPRNR5LPQC4.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_limits-BUHA8B3CS99S7PIPRNR5LPQC4.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-BIA8SUPUHDFFQBQNJAKXI9OR2.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-BIA8SUPUHDFFQBQNJAKXI9OR2.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-CZMHFMRXB8Z2RBSEDQRM5ZCWD.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-CZMHFMRXB8Z2RBSEDQRM5ZCWD.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/uuid-4U1GHA7W757D9894EQFFW0TAA.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/uuid-4U1GHA7W757D9894EQFFW0TAA.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-BJK612YXKKRJREIN922LKOCZJ.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-BJK612YXKKRJREIN922LKOCZJ.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-AKB6W2Y34JAZTTM7NZ72EPUC9.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-AKB6W2Y34JAZTTM7NZ72EPUC9.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-30U8644QQ7ZZXVV0GAR9OZDCD.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-30U8644QQ7ZZXVV0GAR9OZDCD.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-CKHWG3RZRYGBROW662PCZPNUB.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-CKHWG3RZRYGBROW662PCZPNUB.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-BDIVFNHYZC997G5YDCJTHAX9G.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-BDIVFNHYZC997G5YDCJTHAX9G.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-CM4XYIREJ9HZCLNP0VDJUEQF7.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-CM4XYIREJ9HZCLNP0VDJUEQF7.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-DS05VH0JNP6CN5VKERM9YEVU2.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-DS05VH0JNP6CN5VKERM9YEVU2.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-134CTMYRV8FI67OH0H9XR5VEL.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-134CTMYRV8FI67OH0H9XR5VEL.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-55C7IWK1XQIDWJ1TN9TQM9DJ2.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-55C7IWK1XQIDWJ1TN9TQM9DJ2.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-BJEZAZT1ZLLIW3BGGIXESNCIG.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-BJEZAZT1ZLLIW3BGGIXESNCIG.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-D2VJ367NNJB8BIHWQX3R6C49G.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-D2VJ367NNJB8BIHWQX3R6C49G.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-ELC2FA6HTZSO0Y5AX7F3KY2VL.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-ELC2FA6HTZSO0Y5AX7F3KY2VL.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-CG0QZ505M9A4FIEC7RPPN6797.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-CG0QZ505M9A4FIEC7RPPN6797.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-2E1NRPR3YGJYOABGTNJBVHQZP.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-2E1NRPR3YGJYOABGTNJBVHQZP.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-7UNIRGASJ1DVOM9K3OH2XY9SZ.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-7UNIRGASJ1DVOM9K3OH2XY9SZ.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-2V83B77DMK9KVPBK08ODOYNQC.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-2V83B77DMK9KVPBK08ODOYNQC.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-AE9KT5JAFTGT3T45PBFK6EZ6T.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-AE9KT5JAFTGT3T45PBFK6EZ6T.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-EBQL1IGO1W26I6IBNBKU3DDPY.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-EBQL1IGO1W26I6IBNBKU3DDPY.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-50O04T1PWKDWA7RUKCJTFQB98.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-50O04T1PWKDWA7RUKCJTFQB98.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-B7XPGL85VFPO4UA94DHD5Y16W.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-B7XPGL85VFPO4UA94DHD5Y16W.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-2A2DJXHUTAP95BCYVMS5NBZ1O.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-2A2DJXHUTAP95BCYVMS5NBZ1O.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-EJK8PSIJISQYBHMI20AEYGCKN.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-EJK8PSIJISQYBHMI20AEYGCKN.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-54TS5I8F4MF55DUNGF37D528Z.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-54TS5I8F4MF55DUNGF37D528Z.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-5WPUJRC33V4LKEG97ZN3681ZQ.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-5WPUJRC33V4LKEG97ZN3681ZQ.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-8U25BV1PUD4NM9GDNQ3ZQ42TI.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-8U25BV1PUD4NM9GDNQ3ZQ42TI.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-5Q0Z8XTBJKDX8FLJU6OHVWZ6A.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-5Q0Z8XTBJKDX8FLJU6OHVWZ6A.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-57KQT422WNBFPA5W68JH4G6W8.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-57KQT422WNBFPA5W68JH4G6W8.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-5M36LKQ6OVC4YTRK4VH5FDGW2.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-5M36LKQ6OVC4YTRK4VH5FDGW2.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-127HLZOZ5FZY0HAJKHXXVLJC4.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-127HLZOZ5FZY0HAJKHXXVLJC4.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-GBHU7SAGQHDTDEXH9CW7DLLW.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-GBHU7SAGQHDTDEXH9CW7DLLW.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-9QZWY1O9TEMSYK1V1Z697B42K.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-9QZWY1O9TEMSYK1V1Z697B42K.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/dnssd-65EMWYS1S7F24T2UR48UHBVJZ.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/dnssd-65EMWYS1S7F24T2UR48UHBVJZ.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-9OJJ34FU8MBJD9STQOS6DP0PA.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-9OJJ34FU8MBJD9STQOS6DP0PA.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-19GVIZGSVO8WTRFO55JLYO0DL.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-19GVIZGSVO8WTRFO55JLYO0DL.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-9V5RPUAN2G72Y7OA0HYAY10NZ.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-9V5RPUAN2G72Y7OA0HYAY10NZ.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-89ON3SV1BAEXRXATUXQWTU542.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-89ON3SV1BAEXRXATUXQWTU542.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-EYUYVM00W7H9GP205PN2SCBUU.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-EYUYVM00W7H9GP205PN2SCBUU.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreText-7BX45DVT8ZF322U5GL49OVTA3.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreText-7BX45DVT8ZF322U5GL49OVTA3.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ImageIO-CPEUHIUVRQOV5XAZ2HOYPQCDU.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/ImageIO-CPEUHIUVRQOV5XAZ2HOYPQCDU.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-7BBK04V590EQVOKZPT067NEVT.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-7BBK04V590EQVOKZPT067NEVT.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Network-439X0995WF4OGE09L67GZ7M7T.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Network-439X0995WF4OGE09L67GZ7M7T.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Symbols-1YWXD13BAJOXPFQZJSMWZBGZR.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Symbols-1YWXD13BAJOXPFQZJSMWZBGZR.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/UserNotifications-A50BCQONKFKCHWB1FFBZS05BQ.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/UserNotifications-A50BCQONKFKCHWB1FFBZS05BQ.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/FileProvider-COXWZDP5FC6JCL73GS3AKMZID.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/FileProvider-COXWZDP5FC6JCL73GS3AKMZID.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/IOSurface-870DH3981IS2PHDW1PP14AQDY.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/IOSurface-870DH3981IS2PHDW1PP14AQDY.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Metal-DPPEHA6WJQNXJ4PSQS68MVHF8.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/Metal-DPPEHA6WJQNXJ4PSQS68MVHF8.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/OpenGLES-392860OXAHNGIJ06LV9B1YCYG.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/OpenGLES-392860OXAHNGIJ06LV9B1YCYG.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreVideo-DZMIZFSPYF4FOIHVILUKCAIYI.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreVideo-DZMIZFSPYF4FOIHVILUKCAIYI.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreImage-DWXCDEMBUDONZ51698DN1DI31.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreImage-DWXCDEMBUDONZ51698DN1DI31.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/QuartzCore-CPDP0Y4JXLXHVXFDSLHCE2VUE.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/QuartzCore-CPDP0Y4JXLXHVXFDSLHCE2VUE.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/UIKit-8GIDKIGM29OTQIFSCE84YTO4F.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/UIKit-8GIDKIGM29OTQIFSCE84YTO4F.scan
+
+PrecompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/WebKit-EFWX4DTWOZTMZNWTG1APPI8L6.scan
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-precompileModule /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/ExplicitPrecompiledModules/WebKit-EFWX4DTWOZTMZNWTG1APPI8L6.scan
+
+CompileC /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.o /Users/runner/work/swap-route/swap-route/app/hold.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    
+    Using response file: /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/swap-route/swap-route/app/d/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/swap-route/swap-route/app/d/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability @/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.d --serialize-diagnostics /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.dia -c /Users/runner/work/swap-route/swap-route/app/hold.m -o /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/hold.o
+
+Ld /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute normal (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -Os -L/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -F/Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos -filelist /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_dependency_info.dat -fobjc-arc -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.swiftmodule -o /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute
+
+CopySwiftLibs /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Frameworks --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/PlugIns --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SystemExtensions --scan-folder /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Extensions --platform iphoneos --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name SwapRoute --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier tw.roog125.swaproute --output /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute --dependency-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute_dependency_info.dat --stringsdata-file /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftFileList --metadata-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/Objects-normal/arm64/SwapRoute.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-29 05:40:12.430 appintentsmetadataprocessor[15746:41129] Starting appintentsmetadataprocessor export
+2026-12-29 05:40:12.449 appintentsmetadataprocessor[15746:41129] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+GenerateDSYMFile /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app.dSYM /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/SwapRoute -o /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app.dSYM
+
+AppIntentsSSUTraining (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Info.plist --temp-dir-path /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/ssu --bundle-id tw.roog125.swaproute --product-path /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app --extracted-metadata-path /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app/Metadata.appintents --metadata-file-list /Users/runner/work/swap-route/swap-route/app/d/Build/Intermediates.noindex/SwapRoute.build/Release-iphoneos/SwapRoute.build/SwapRoute.DependencyMetadataFileList --archive-ssu-assets
+2026-12-29 05:40:12.560 appintentsnltrainingprocessor[15748:41134] Parsing options for appintentsnltrainingprocessor
+2026-12-29 05:40:12.563 appintentsnltrainingprocessor[15748:41134] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app
+
+Validate /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    builtin-validationUtility /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app (in target 'SwapRoute' from project 'SwapRoute')
+    cd /Users/runner/work/swap-route/swap-route/app
+    /usr/bin/touch -c /Users/runner/work/swap-route/swap-route/app/d/Build/Products/Release-iphoneos/SwapRoute.app
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'SwapRoute' from project 'SwapRoute')
+** BUILD SUCCEEDED **
+

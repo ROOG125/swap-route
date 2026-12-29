@@ -1,0 +1,162 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-29 05:51:19.354 E  SwapRoute[31469:0] [com.apple.os_debug_log:] assertion failed: 24H241 22F77: libxpc.dylib + 65538 [E086BB89-6564-32D7-BC95-9DEFC1A6777D]: 0x7d
+2026-12-29 05:51:19.996 E  SwapRoute[31469:1467b] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-29 05:51:19.996 E  SwapRoute[31469:1467b] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-29 05:51:19.996 E  SwapRoute[31469:1467b] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-29 05:51:19.996 F  SwapRoute[31469:1467b] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-29 05:51:22.588 E  SwapRoute[31469:147f0] [com.apple.ttsasset:asset] Failed to get sandbox extensions
+2026-12-29 05:51:22.735 E  SwapRoute[31469:147f0] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServicesVocalizerVoice failed: 2
+2026-12-29 05:51:22.738 E  SwapRoute[31469:147f0] [com.apple.ttsasset:asset] #FactoryInstall Unable to query results, error: 5
+2026-12-29 05:51:22.814 E  SwapRoute[31469:147f0] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServices.GryphonVoice failed: 2
+2026-12-29 05:51:23.194 E  SwapRoute[31469:1467b] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-29 05:51:23.194 E  SwapRoute[31469:1467b] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-29 05:51:24.473 E  SwapRoute[31469:147f1] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-29 05:51:24.675 E  SwapRoute[31469:146a3] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-29 05:51:25.071 E  SwapRoute[31469:1469e] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 47EAA806-2835-41CC-95CA-CD7C816A2C87])
+2026-12-29 05:51:25.301 E  SwapRoute[31469:1467b] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-29 05:51:25.301 E  SwapRoute[31469:1467b] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-29 05:51:25.363 F  SwapRoute[31469:1467b] [com.apple.WebKit:Process] WebContent process (0x119000d10) took 3.131877 seconds to launch
+2026-12-29 05:51:25.883 F  SwapRoute[31469:1467b] [com.apple.WebKit:Process] GPU process (0x119002400) took 2.863036 seconds to launch
+2026-12-29 05:51:26.273 F  SwapRoute[31469:1467b] [com.apple.WebKit:Process] Networking process (0x1190054c0) took 2.962027 seconds to launch
+2026-12-29 05:51:29.032 E  SwapRoute[31469:1467b] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-29 05:51:30.132 E  SwapRoute[31469:1467b] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-29 05:51:30.535 E  SwapRoute[31469:1467b] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-29 05:52:13.569 E  SwapRoute[31469:1569c] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServicesVocalizerVoice failed: 2
+2026-12-29 05:52:13.584 E  SwapRoute[31469:1569c] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServices.GryphonVoice failed: 2
+2026-12-29 05:52:22.499 E  SwapRoute[31469:1467b] [com.apple.WebKit:Process] 0x119000d10 - [PID=31653] WebProcessProxy::gpuProcessConnectionDidBecomeUnresponsive
+2026-12-29 05:52:22.499 E  SwapRoute[31469:1467b] [com.apple.WebKit:Process] 0x119002400 - GPUProcessProxy::childConnectionDidBecomeUnresponsive:
+2026-12-29 05:52:22.499 E  SwapRoute[31469:1467b] [com.apple.WebKit:Process] 0x119002400 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 31655 became unresponsive, terminating it
+2026-12-29 05:52:22.517 E  SwapRoute[31469:1467b] [com.apple.WebKit:Process] 0x119002400 - GPUProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-29 05:52:22.519 E  SwapRoute[31469:1467b] [com.apple.WebKit:Process] 0x119000d10 - [PID=31653] WebProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-29 05:52:22.521 E  SwapRoute[31469:1467b] [com.apple.WebKit:ProcessSuspension] ProcessAssertion::remainingRunTimeInSeconds failed to get identifier for process with PID=0
+2026-12-29 05:52:22.535 E  SwapRoute[31469:15286] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 31655 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 31655 does not exist}>
+2026-12-29 05:52:22.540 E  SwapRoute[31469:15286] [com.apple.WebKit:ProcessSuspension] 0x1190085f0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=31655, error: (null)
+2026-12-29 05:52:22.661 E  SwapRoute[31469:15286] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 31655 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 31655 does not exist}>
+2026-12-29 05:52:22.661 E  SwapRoute[31469:15286] [com.apple.WebKit:ProcessSuspension] 0x11900eb10 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'GPUProcess Background Assertion' for process with PID=0, error: (null)
+2026-12-29 05:52:24.020 F  SwapRoute[31469:1467b] [com.apple.WebKit:Process] GPU process (0x119002400) took 1.376714 seconds to launch
+2026-12-29 05:52:24.373 E  SwapRoute[31469:1467b] [com.apple.CFBundle:plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x600000230f60> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-29 05:52:24.606 E  SwapRoute[31469:1467b] [com.apple.coreaudio:as_client]     SessionAPIUtilities.h:176   AudioSessionGetProperty (kMXSessionProperty_HasEchoCancelledInput) failed with error: -50 (sessionID: 0x0)
+2026-12-29 05:52:25.020 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:25.050 E  SwapRoute[31469:1467b] [com.apple.coreaudio:as_client]     SessionAPIUtilities.h:176   AudioSessionGetProperty (kMXSessionProperty_HasEchoCancelledInput) failed with error: -50 (sessionID: 0x0)
+2026-12-29 05:52:25.139 E  SwapRoute[31469:156d4] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServicesVocalizerVoice failed: 2
+2026-12-29 05:52:25.155 E  SwapRoute[31469:156d4] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServices.GryphonVoice failed: 2
+2026-12-29 05:52:25.372 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:26.272 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:26.458 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:26.766 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:29.013 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:29.775 E  SwapRoute[31469:1467b] [com.apple.coreaudio:as_client]     SessionAPIUtilities.h:176   AudioSessionGetProperty (kMXSessionProperty_HasEchoCancelledInput) failed with error: -50 (sessionID: 0x0)
+2026-12-29 05:52:34.638 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:34.982 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:35.161 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:35.162 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:35.491 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:35.585 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:41.149 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:41.182 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:52.756 E  SwapRoute[31469:1467b] [com.apple.browserEngineKit:general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000c2ad90 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-29 05:52:53.800 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:55.460 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:55.560 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:55.845 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:52:56.665 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:00.015 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:09.768 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:11.741 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:13.585 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:14.772 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:15.211 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:15.902 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:18.072 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:18.448 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:18.610 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:19.411 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:21.541 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:21.830 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:22.083 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:23.614 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:24.554 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:25.187 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:27.943 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:27.943 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:30.783 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:40.701 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:41.255 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:41.331 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:46.122 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:46.346 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:46.456 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:46.807 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:51.251 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:53.729 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:53.830 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:54.091 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:54.210 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:54.436 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:54.506 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:54.624 E  SwapRoute[31469:159da] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServicesVocalizerVoice failed: 2
+2026-12-29 05:53:54.658 E  SwapRoute[31469:159da] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServices.GryphonVoice failed: 2
+2026-12-29 05:53:54.806 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:54.806 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:55.698 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:56.084 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:56.412 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:56.983 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:58.030 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:53:58.137 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:00.254 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:01.215 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:02.134 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:02.446 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:02.478 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:02.528 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:02.675 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:03.436 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:05.557 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:06.416 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:07.529 E  SwapRoute[31469:17749] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServicesVocalizerVoice failed: 2
+2026-12-29 05:54:07.566 E  SwapRoute[31469:17749] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServices.GryphonVoice failed: 2
+2026-12-29 05:54:07.917 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:09.490 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:11.816 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:13.497 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:15.262 E  SwapRoute[31469:17bc9] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServicesVocalizerVoice failed: 2
+2026-12-29 05:54:15.302 E  SwapRoute[31469:17bc9] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServices.GryphonVoice failed: 2
+2026-12-29 05:54:26.287 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:26.809 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:27.192 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:27.393 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:31.737 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:32.781 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:33.372 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:38.602 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:38.603 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:38.854 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:40.000 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:40.000 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:40.306 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:40.355 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:51.017 E  SwapRoute[31469:1467b] [com.apple.coreaudio:as_client]     SessionAPIUtilities.h:176   AudioSessionGetProperty (kMXSessionProperty_HasEchoCancelledInput) failed with error: -50 (sessionID: 0x0)
+2026-12-29 05:54:56.411 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:59.316 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:54:59.937 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:11.486 E  SwapRoute[31469:1467b] [com.apple.coreaudio:as_client]     SessionAPIUtilities.h:176   AudioSessionGetProperty (kMXSessionProperty_HasEchoCancelledInput) failed with error: -50 (sessionID: 0x0)
+2026-12-29 05:55:12.475 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:19.160 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:19.160 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:19.807 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:19.960 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:23.167 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:28.951 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:32.747 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:32.821 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:35.372 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:35.621 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:37.008 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:38.465 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:38.520 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:40.524 E  SwapRoute[31469:159b9] [com.apple.coreaudio:AMCP]  69131          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-29 05:55:42.521 E  SwapRoute[31469:1467b] [com.apple.coreaudio:as_client]     SessionAPIUtilities.h:176   AudioSessionGetProperty (kMXSessionProperty_HasEchoCancelledInput) failed with error: -50 (sessionID: 0x0)
+2026-12-29 05:55:44.364 E  SwapRoute[31469:193d9] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServicesVocalizerVoice failed: 2
+2026-12-29 05:55:44.388 E  SwapRoute[31469:193d9] [com.apple.ttsasset:catalog] Query for com.apple.MobileAsset.VoiceServices.GryphonVoice failed: 2
+2026-12-29 05:55:48.897 E  SwapRoute[31469:1467b] [com.apple.coreaudio:as_client]     SessionAPIUtilities.h:176   AudioSessionGetProperty (kMXSessionProperty_HasEchoCancelledInput) failed with error: -50 (sessionID: 0x0)
