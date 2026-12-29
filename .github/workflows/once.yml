@@ -1,0 +1,35 @@
+name: once
+on: {push: {branches: [main], paths: ['.github/workflows/once.yml']}}
+permissions: {contents: write}
+jobs:
+  once:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'P'
+          o=open('nav.js').read()
+          for q in reversed(open('patch.txt').read().strip('\n').split('§')):
+              i,d,t=q.split(',',2);i=int(i);o=o[:i]+t.replace('⏎','\n')+o[i+int(d):]
+          open('new.js','w').write(o)
+          P
+          echo '02672e3ac0018f7d0fcdd403ace29b552da8697219a85495dbb700223f426cd3  new.js' | sha256sum -c
+          mv new.js nav.js && git rm -q --cached patch.txt && rm patch.txt
+          sudo apt-get -qq install -y ffmpeg >/dev/null; pip -q install sherpa-onnx numpy
+          curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2 | tar xj -C /tmp
+          python3 - <<'P'
+          import sherpa_onnx as s,numpy as np,subprocess,json
+          K='/tmp/kokoro-multi-lang-v1_1/'
+          T=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(kokoro=s.OfflineTtsKokoroModelConfig(model=K+'model.onnx',voices=K+'voices.bin',tokens=K+'tokens.txt',data_dir=K+'espeak-ng-data',lexicon=K+'lexicon-us-en.txt,'+K+'lexicon-zh.txt'),num_threads=4)))
+          P={'測速照相':'测速照相','區間測速':'区间测速','車速較快':'车速较快','途中可能下雨，請備妥雨衣':'途中可能下雨，请备妥雨衣',**{f'速限{v}公里':'速限'+t+'公里' for v,t in zip((20,25,30,40,50,60,70,80),'二十 二十五 三十 四十 五十 六十 七十 八十'.split())}}
+          ix=[];o=b''
+          for k,t in P.items():
+              a=T.generate(t+'。',sid=28,speed=1.0);x=np.array(a.samples);r=a.sample_rate;i=np.where(np.abs(x)>.012)[0];x=x[max(0,i[0]-r*3//100):i[-1]+r*9//100].copy()
+              x=np.r_[np.clip(x*.162/np.sqrt(np.mean(x[np.abs(x)>.01]**2)),-1,1),np.zeros(r//10)].astype('float32')
+              d=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(r),'-ac','1','-i','-','-ar','24000','-c:a','libmp3lame','-b:a','48k','-reservoir','0','-write_xing','0','-id3v2_version','0','-f','mp3','-'],input=x.tobytes(),capture_output=True,check=True).stdout
+              ix.append([k,len(o),len(d)]);o+=d
+          h=json.dumps(ix,ensure_ascii=False,separators=(',',':')).encode();assert len(o)>90000;open('voicex.bin','wb').write(f'{len(h):08d}'.encode()+h+o)
+          P
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add nav.js voicex.bin && git commit -qm 'nav update' && git push -q
