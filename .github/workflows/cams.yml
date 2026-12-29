@@ -13,15 +13,15 @@ jobs:
         run: |
           curl -fsSL --retry 4 --retry-all-errors --max-time 90 -o raw.csv 'https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/EA5E6FCD-B82D-43B7-A5CF-E9893253187E/resource/8862423A-681A-45B3-B992-00A8D20BBCF0/download'
           python3 - <<'P'
-          import csv,json,datetime
+          import csv,re,json,datetime
           L=[]
           for r in csv.DictReader(open('raw.csv',encoding='utf-8-sig')):
               try: p,q=float(r['Latitude']),float(r['Longitude'])
               except Exception: continue
               if p>q: p,q=q,p
-              if not(21<p<27 and 117<q<123): continue
-              v=''.join(c for c in (r.get('limit') or '') if c.isdigit())
-              L.append([round(p,5),round(q,5),int(v) if v and int(v)<=110 else 0,(r.get('direct') or '').strip()])
+              a=r.get('Address') or '';v=''.join(c for c in (r.get('limit') or '') if c.isdigit());v=int(v) if v and int(v)<=110 else 0
+              if not(21<p<27 and 117<q<123) or v>=90 or re.search('國道.{1,2}號[東西南北]|快速[公道]路',a) and not re.search('平面|道下|口',a): continue
+              t=(r.get('direct') or '').strip();L.append([round(p,5),round(q,5),v,t]+([1] if '區間' in a+t else []))
           assert len(L)>800,len(L)
           json.dump({'d':datetime.date.today().isoformat(),'l':L},open('cams.json','w'),ensure_ascii=False,separators=(',',':'))
           print(len(L))
