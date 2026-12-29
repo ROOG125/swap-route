@@ -445,7 +445,7 @@ async function update(manual){
 }
 $('upd').onclick=()=>update(true);
 // 無網路時：本路線之導航資料已保存者，改以離線地圖導航為主
-const kept=async v=>{let k=false;if(v)try{const a=store.get('swap-last'),o=store.get('swap-nav');k=!!a?.stops&&!!o?.id&&o.id.includes(a.stops.join(''))&&!!await(await caches.open('swap-page')).match('nav.html')}catch{}
+const kept=async v=>{let k=false;if(v)try{const a=store.get('swap-last'),o=store.get('swap-nav');k=!!a?.stops&&!!o?.id&&o.id.includes(a.stops.join())&&!!await(await caches.open('swap-page')).match('nav.html')}catch{}
   $('net').hidden=!v;$('net').style.display=k?'none':'';$('net2').hidden=!k;$('try').classList.toggle('kept',k);$('try').textContent=k?'開啟離線地圖導航':'地圖導航（試用）';$('nav').hidden=k};
 let turn=0;const alive=async()=>{if(!navigator.onLine)return false;const c=new AbortController,t=setTimeout(()=>c.abort(),5000);try{await fetch('./',{method:'HEAD',cache:'no-store',signal:c.signal});return true}catch{return false}finally{clearTimeout(t)}},net=async()=>{const n=++turn;clearTimeout(net.t);const v=!(await alive()||await alive());if(n!==turn)return;await kept(v);if(n!==turn)return;if(v!==cut){cut=v;pick=null;if(plan&&!$('res').hidden)draw()}if(!document.hidden)net.t=setTimeout(net,30000)}; // 確認實際連線狀態，無網路時改用離線導航
 addEventListener('online',()=>{net();auto()});addEventListener('offline',net);net();
