@@ -81,7 +81,7 @@ button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:cente
 <section id="near" hidden><h2 id="nearh"></h2><div id="nearl"></div></section>
 <div id="res" hidden>
 <div><h2>換電站位置示意圖</h2><svg id="map" role="img" aria-label="路線與沿途換電站位置示意圖"></svg><p class="sub">本圖僅標示換電站的位置與順序，虛線並非行駛路線。實際道路與語音導航請按導航按鈕。</p></div>
-<div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線，已改用離線導航。須事先安裝 OsmAnd，並下載台灣地圖。</p><div id="late" role="status" hidden style="border:2px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:10px"></div><div id="nav"></div><a class="btn" id="try" href="nav.html" style="margin-top:8px">地圖導航（試用）</a><style>#net:not([hidden])~#try{display:none}</style><div id="brg" style="margin:8px 0 14px"></div><button id="edit" aria-expanded="false" aria-controls="list">調整換電站</button><ol id="list"></ol></div>
+<div><h2 id="sum"></h2><p class="bad" id="net" hidden>目前無網路連線，已改用離線導航。須事先安裝 OsmAnd，並下載台灣地圖。</p><p class="bad" id="net2" hidden>目前無網路連線。本路線已保存於裝置內，請使用下方之離線地圖導航。</p><div id="late" role="status" hidden style="border:2px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:10px"></div><div id="nav"></div><a class="btn" id="try" href="nav.html" style="margin-top:8px">地圖導航（試用）</a><style>#net:not([hidden])~#try:not(.kept){display:none}</style><div id="brg" style="margin:8px 0 14px"></div><button id="edit" aria-expanded="false" aria-controls="list">調整換電站</button><ol id="list"></ol></div>
 </div>
 </main>
 
@@ -444,7 +444,10 @@ async function update(manual){
   clearTimeout(timer);busy=false;$('upd').disabled=false;
 }
 $('upd').onclick=()=>update(true);
-let turn=0;const alive=async()=>{if(!navigator.onLine)return false;const c=new AbortController,t=setTimeout(()=>c.abort(),5000);try{await fetch('./',{method:'HEAD',cache:'no-store',signal:c.signal});return true}catch{return false}finally{clearTimeout(t)}},net=async()=>{const n=++turn;clearTimeout(net.t);const v=!(await alive()||await alive());if(n!==turn)return;$('net').hidden=!v;if(v!==cut){cut=v;pick=null;if(plan&&!$('res').hidden)draw()}if(!document.hidden)net.t=setTimeout(net,30000)}; // 確認實際連線狀態，無網路時改用離線導航
+// 無網路時：本路線之導航資料已保存者，改以離線地圖導航為主
+const kept=async v=>{let k=false;if(v)try{const a=store.get('swap-last'),o=store.get('swap-nav');k=!!a?.stops&&!!o?.id&&o.id.includes(a.stops.join(''))&&!!await(await caches.open('swap-page')).match('nav.html')}catch{}
+  $('net').hidden=!v;$('net').style.display=k?'none':'';$('net2').hidden=!k;$('try').classList.toggle('kept',k);$('try').textContent=k?'開啟離線地圖導航':'地圖導航（試用）';$('nav').hidden=k};
+let turn=0;const alive=async()=>{if(!navigator.onLine)return false;const c=new AbortController,t=setTimeout(()=>c.abort(),5000);try{await fetch('./',{method:'HEAD',cache:'no-store',signal:c.signal});return true}catch{return false}finally{clearTimeout(t)}},net=async()=>{const n=++turn;clearTimeout(net.t);const v=!(await alive()||await alive());if(n!==turn)return;await kept(v);if(n!==turn)return;if(v!==cut){cut=v;pick=null;if(plan&&!$('res').hidden)draw()}if(!document.hidden)net.t=setTimeout(net,30000)}; // 確認實際連線狀態，無網路時改用離線導航
 addEventListener('online',()=>{net();auto()});addEventListener('offline',net);net();
 let dataDate=null;const auto=()=>{if(navigator.onLine&&dataDate!==today()){dataDate=today();update(false)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){net();if(ST.length)auto()}});
@@ -489,4 +492,4 @@ new MutationObserver(()=>{paint();work();clearTimeout(clock);clock=setTimeout(ri
 </script>
 </body>
 </html>
-<style>#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#bar .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}#bar.many{display:flex;gap:8px;overflow-x:auto}#bar.many .btn{flex:1 0 45%;font-size:15px;line-height:1.3}body{padding-bottom:86px}</style><div id="bar" hidden></div><script>{const n=document.getElementById('nav'),r=document.getElementById('res'),b=document.getElementById('bar'),f=()=>{const a=[...n.querySelectorAll('a')];b.hidden=r.hidden||!a.length;b.className=a.length>1?'many':'';b.innerHTML=a.map(x=>x.outerHTML).join('')};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});f()}</script><script src="bridge.js"></script>
+<style>#bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#bar .btn{background:var(--blue);color:#fff;border-color:var(--blue);font-size:18px;min-height:54px}#bar.many{display:flex;gap:8px;overflow-x:auto}#bar.many .btn{flex:1 0 45%;font-size:15px;line-height:1.3}body{padding-bottom:86px}</style><div id="bar" hidden></div><script>{const n=document.getElementById('nav'),r=document.getElementById('res'),b=document.getElementById('bar'),f=()=>{const a=n.hidden?[{outerHTML:'<a class="btn" href="nav.html">開啟離線地圖導航</a>'}]:[...n.querySelectorAll('a')];b.hidden=r.hidden||!a.length;b.className=a.length>1?'many':'';b.innerHTML=a.map(x=>x.outerHTML).join('')};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});f()}</script><script src="bridge.js"></script>
