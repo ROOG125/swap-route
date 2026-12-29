@@ -273,18 +273,18 @@ jobs:
                   assert s.count(a) == 1, (f, a)
                   s = s.replace(a, b)
               open(f, 'w').write(s)
-          ed('project.yml', [('MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1"', 'MARKETING_VERSION: "1.1", CURRENT_PROJECT_VERSION: "2"'),
+          ed('project.yml', [('sources: [App.swift,', 'sources: [App.swift, hold.m,'), ('SWIFT_VERSION: "5.0"', 'SWIFT_VERSION: "5.0", SWIFT_OBJC_BRIDGING_HEADER: hold.h'), ('MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1"', 'MARKETING_VERSION: "1.1", CURRENT_PROJECT_VERSION: "2"'),
               ('CFBundleShortVersionString: "1.0"', 'CFBundleShortVersionString: "1.1"'), ('CFBundleVersion: "1"', 'CFBundleVersion: "2"'),
               ('UILaunchScreen: {}\n', 'UILaunchScreen: {}\n        UIBackgroundModes: [location, audio]\n')])
           ed('App.swift', [('    c.userContentController.addUserScript(', '    js = "window.__bg=1;" + js\n    c.userContentController.addUserScript('),
               ('    c.limitsNavigationsToAppBoundDomains = true\n', '    c.limitsNavigationsToAppBoundDomains = true\n    if #available(iOS 17.0, *) { c.preferences.inactiveSchedulingPolicy = .none }\n'),
               ('    tts.delegate = self\n', '    tts.delegate = self\n    gps.allowsBackgroundLocationUpdates = true\n    gps.showsBackgroundLocationIndicator = true\n    let k = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.hold() }\n    RunLoop.main.add(k, forMode: .common)\n'),
-              ('  func log(_ s: String) {\n    guard test else { return }\n', '  func hold() {\n    guard wantGps, UIApplication.shared.applicationState == .background else { return }\n    web.callAsyncJavaScript("await new Promise(r=>setTimeout(r,1500))", arguments: [:], in: nil, in: .page, completionHandler: nil)\n  }\n  func log(_ s: String) {\n    guard test else { return }\n    let s = "\\(Int(ProcessInfo.processInfo.systemUptime)) \\(["前景", "過渡", "背景"][UIApplication.shared.applicationState.rawValue]) " + s\n')])
+              ('  func log(_ s: String) {\n    guard test else { return }\n', '  func hold() {\n    guard wantGps, UIApplication.shared.applicationState == .background else { return }\n    holdWeb(web)\n  }\n  func log(_ s: String) {\n    guard test else { return }\n    let s = "\\(Int(ProcessInfo.processInfo.systemUptime)) \\(["前景", "過渡", "背景"][UIApplication.shared.applicationState.rawValue]) " + s\n')])
           ed('App.swift', [('import CoreLocation\n', 'import CoreLocation\nimport CallKit\n\n// 通話期間暫停報路，結束後補報\nextension Main: CXCallObserverDelegate {\n  func callObserver(_ o: CXCallObserver, callChanged c: CXCall) {\n    let busy = o.calls.contains { !$0.hasEnded }\n    if busy { halt(); finish(now) }\n    run("window.__call&&__call(\\(busy ? 1 : 0))")\n  }\n}\n'),
               ('  var now = 0\n', '  var now = 0\n  let calls = CXCallObserver()\n'),
               ('    UIApplication.shared.isIdleTimerDisabled = true\n', '    UIApplication.shared.isIdleTimerDisabled = true\n    calls.setDelegate(self, queue: nil)\n')])
           EOF
-          python3 p.py
+          printf '#import <WebKit/WebKit.h>\nvoid holdWeb(WKWebView *w);\n' > hold.h; printf '#import "hold.h"\nvoid holdWeb(WKWebView *w) { [w callAsyncJavaScript:@"await new Promise(r=>setTimeout(r,1500))" arguments:@{} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil]; }\n' > hold.m; python3 p.py
           brew install xcodegen && xcodegen
       - name: build
         run: |
