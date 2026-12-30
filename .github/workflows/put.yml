@@ -1,0 +1,38 @@
+name: put
+on: {push: {branches: [main], paths: ['.github/workflows/put.yml']}}
+permissions: {contents: write}
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/w.py <<'P'
+          import hashlib
+          s=open('nav.js',encoding='utf8').read()
+          def r(a,b):
+              global s
+              assert s.count(a)==1,(s.count(a),a[:60]);s=s.replace(a,b)
+          r("et();c","et(1);c")
+          r("const camget=async()","/* 平時僅讀取已儲存之資料；開始導航或離線準備時，資料逾 7 日始連線更新 */const camget=async g")
+          r(";if(navi",";if(g&&navi")
+          r("資料尚未","：開始導航後")
+          r("報：位置","報：以中央氣象署鄉鎮預報為主（全臺資料下載後於手機內比對，不送出位置），僅於按下「開始導航」後查詢；無法取得時改用備用來源，位置")
+          r("：'+(v?v.x:!navigator.onLine?'需連上網路才能查詢':rnb||!rnt.f?'查詢中…':'暫時無法取得')};\nconst rain=async()=>{if(on||!N||rnb)return;const M=","'+(v?'（'+v.s+'）':'')+'：'+(v?v.x:'開始導航後查詢')};\nconst rnv=()=>{let e=$('rd');if(!e){$('info').insertAdjacentHTML('beforebegin','<div id=\"rd\" style=\"font-size:16px\" hidden></div>');e=$('rd')}return e},rns=m=>{const e=rnv();if(!on||m!==ses||!RN)return;e.className=RN.w?'bad':'';e.textContent=(RN.w?'':'下雨預報（'+RN.s+'）：')+RN.x.replace('現在出發，','');e.hidden=false;if(RN.w){if(able())talk('途中可能下雨，請備妥雨衣',0,()=>on&&m===ses)}else setTimeout(()=>{if(m===ses)e.hidden=true},2e4)};\nconst rain=async(m=ses,c=0)=>{if(!on||sim||m!==ses||rnb)return;const M=full||")
+          r("5||!","5)return rns(m);const again=()=>{if(c<3)setTimeout(rain,6e4,m,c+1)};if(!")
+          r("rnt();rnb=1;rnt()","again();let ok=0;rnb=1")
+          r("4,g:","4,p,g:")
+          r("{};\n  try","{};let cw=1;\n  try{const j=await get('https://raw.githubusercontent.com/ROOG125/swap-route/rain/rain.json?'+Math.floor(Date.now()/6e5),{},10000);if(!(j.l?.length>300)||Date.now()-j.t>432e5)throw 0;for(const o of T){const c=j.l.reduce((a,b)=>far1(o.p,b)<far1(o.p,a)?b:a),v=c[3][Math.floor((o.t-j.s)/108e5)];if(v==null||far1(o.p,c)>40)throw 0;o.r=v;o.w=v>=50}}\n  catch{cw=0;try")
+          r("30}","30}}")
+          r("th,x","th,s:cw?'中央氣象署':'備用來源',x")
+          r("'現在出發，沿途預報無雨。'}}catch{}rnb=0;rnt.f=1;if(!on&&N===M)rnt","cw?`現在出發，沿途降雨機率最高 ${Math.max(...T.map(o=>o.r))}%。`:'現在出發，沿途預報無雨。'};ok=1}catch{}rnb=0;if(ses!==m){if(on&&!sim)rain();return}ok?rns(m):again")
+          r("if(RN?.w&&RN.id===N.id&&Date.now()-RN.t<18e5&&able())talk('途中可能下雨，請備妥雨衣',0);","rnv().hidden=true;if(!s){camget(1);rain()}")
+          r("沿途概略位置（約 10 公里範圍）將傳送至氣象服務查詢下雨預報。資料來源：","下雨預報於開始導航後查詢，中央氣象署資料無法取得時，沿途概略位置（約 10 公里範圍）始傳送至備用氣象服務。資料來源：中央氣象署、")
+          r("t();camn();setTimeout(rain,1200","v().hidden=true;rnt();camn(")
+          r("if(!document.hidden&&!on&&N)rain();","")
+          assert hashlib.sha256(s.encode()).hexdigest()=='ddeb7ed413e3922bf47ec8072d21940864b8bba1f2dacfa3fadf9568544fe1b8'
+          open('nav.js','w',encoding='utf8').write(s)
+          P
+          python3 /tmp/w.py
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qam '下雨預報改用中央氣象署；下雨及測速資料於開始導航後才下載' && git push -q
