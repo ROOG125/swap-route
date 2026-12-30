@@ -1,0 +1,41 @@
+name: 鄉鎮降雨機率
+on:
+  push: {branches: [main], paths: ['.github/workflows/rain.yml']}
+  schedule: [{cron: '52 */3 * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  rain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          cat > r.py <<'P'
+          # 中央氣象署「鄉鎮天氣預報」（政府資料開放平臺資料集 9309 所列公開下載網址，政府資料開放授權條款第 1 版）
+          import json,time,urllib.parse,urllib.request
+          from datetime import datetime
+          U='https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-093?Authorization=rdec-key-123-45678-011121314&'
+          def get(q):
+              for i in range(5):
+                  try:return json.load(urllib.request.urlopen(U+urllib.parse.urlencode(q),timeout=60))
+                  except Exception as e:
+                      if i==4:raise
+                      print(type(e).__name__);time.sleep(20*(i+1))
+          I=['F-D0047-%03d'%n for n in range(1,86,4)];R=[]
+          for i in range(0,len(I),5):
+              for c in get({'locationId':','.join(I[i:i+5]),'ElementName':'3小時降雨機率'})['records']['Locations']:
+                  for t in c['Location']:
+                      e=next(e for e in t['WeatherElement'] if '降雨機率' in e['ElementName']);D={}
+                      for x in e['Time']:
+                          a,b=(int(datetime.fromisoformat(x[k]).timestamp()) for k in ('StartTime','EndTime'));v=str(x['ElementValue'][0]['ProbabilityOfPrecipitation']).strip()
+                          if v.isdigit():
+                              for h in range(a,b,10800):D[h]=int(v)
+                      R.append((round(float(t['Latitude']),4),round(float(t['Longitude']),4),c['LocationsName']+t['LocationName'],D))
+              time.sleep(2)
+          s=min(min(r[3]) for r in R if r[3]);L=[[a,b,n,[D.get(s+h*10800) for h in range(14)]] for a,b,n,D in R if D]
+          assert len(L)>350 and all(20<l[0]<27 and 117<l[1]<123 for l in L),len(L)
+          json.dump({'t':int(time.time()*1000),'s':s*1000,'l':L},open('rain.json','w'),ensure_ascii=False,separators=(',',':'));print(len(L),L[0])
+          P
+          python3 r.py
+          mkdir out && mv rain.json out/ && cd out && git init -q -b rain && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm '鄉鎮降雨機率' && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" rain
