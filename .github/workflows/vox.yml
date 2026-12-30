@@ -2,99 +2,45 @@ name: vox
 on: {push: {branches: [main], paths: ['.github/workflows/vox.yml']}}
 permissions: {contents: write}
 jobs:
-  gen:
+  put:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy: {fail-fast: false, matrix: {a: [0,1,2,3], b: [0,1,2,3,4,5,6,7,8,9]}}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: vox, path: v}
       - run: |
-          cp voice3.bin roads3.bin voicex.bin /tmp; sudo apt-get -qq install -y ffmpeg >/dev/null; pip -q install sherpa-onnx==2.0.4 numpy pypinyin jieba opencc-python-reimplemented speechmos onnxruntime librosa; cd /tmp
-          curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/f65202d011c376d03051b720b4cab931ff938f13/.github/workflows/vox.yml -o old.yml
-          U=https://github.com/k2-fsa/sherpa-onnx/releases/download; curl -fsSLO $U/vocoder-models/vocos_24khz.onnx
-          for f in tts-models/sherpa-onnx-zipvoice-distill-fp32-zh-en-emilia asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17; do curl -fsSL $U/$f.tar.bz2 | tar xj; done
-          cat > h.py <<'P'
-          import sys,time,pickle
-          T0=time.time();x=open('old.yml').read();a=x.index("<<'P'")+6;g='\n'.join(l[10:] for l in x[a:x.index("\n          P\n")].split('\n'))
-          g=g[:g.index("R=dict(pk('roads3")]
-          for p,r in (('zipvoice-distill-int8','zipvoice-distill-fp32'),("z+'encoder.int8.onnx'","z+'encoder.onnx'"),("z+'decoder.int8.onnx'","z+'decoder.onnx'"),("lexicon=z+'lexicon.txt'","lexicon=z+'lexicon.txt',guidance_scale=3.")):
-              assert p in g,p;g=g.replace(p,r)
-          exec(g)
-          def ev(y):
-              n=len(y)//240;e=(y[:n*240].reshape(n,240)**2).mean(1);return 10*np.log10(np.convolve(e,np.ones(3)/3,'same')+1e-12)
-          def st(y,f):return np.frombuffer(ff('-f f32le -ar 24000 -ac 1 -i - -af rubberband=tempo=%.3f:formant=preserved:window=short -ac 1 -ar 24000 -f f32le -'%f,np.r_[y,np.zeros(4800)].astype('float32').tobytes()),'float32')
-          q=np.concatenate([np.r_[st(ld(k),.9),np.zeros(3000)] for k in ('目前沒有網路，無法重新規劃路線','請繼續走橋上，不要下橋','前方有橋，請看路牌')]).astype('float32').tolist()
-          def seg(y):# 於「請注意」前之停頓截斷
-              t=A.create_stream();t.accept_waveform(24000,np.r_[np.zeros(6000),y].astype('float32'));A.decode_stream(t);r=t.result
-              k=[(a,b-.25) for a,b in zip(r.tokens,r.timestamps) if re.match('[一-鿿]',a)]
-              if len(k)<6 or ''.join(a for a,_ in k[-3:])!='请注意':return
-              c=k[-3][1];e=ev(y);i=int(max(0,c*100-25));m=i+int(np.argmin(e[i:int(c*100+12)]));return y[:m*240] if e[m]<-60 else None
-          def fin(z):
-              e=ev(z);w=np.where(e>-42)[0]
-              if len(w)<50:return
-              z=z[max(0,w[0]-5)*240:(w[-1]+5)*240].copy();z=z*.162/np.sqrt(np.mean(z[np.abs(z)>.01]**2));z=np.tanh(z/.95)*.95 if np.abs(z).max()>.95 else z
-              z[:240]*=np.linspace(0,1,240);e=ev(z);n=len(e);L=np.where(e>-25)[0][-1];i=L
-              while i<n-1 and i<L+22 and e[i]>-40 and not (e[i]<-30 and e[i+1:i+4].min()>=e[i]):i+=1
-              if i-L<2:return
-              z=z[:(i+1)*240].copy();m=min(1200,len(z));z[-m:]*=np.cos(np.linspace(0,np.pi/2,m))**2;return np.r_[z,np.zeros(720)].astype('float32')
-          def clean(z):# 句尾自然收音、無殘音、句中無過長停頓
-              e=ev(z)[:-3];w=np.where(e>-60)[0];e=e[w[0]:w[-1]+1];c=0
-              for v in e:
-                  c=c+1 if v<-48 else 0
-                  if c>12:return False
-              if e[-4:].max()>-24 or e[-1]>-33:return False
-              t=e[-60:]
-              for i in range(3,len(t)-3):
-                  p=t[i:].max()
-                  if t[i]<-45 and p<-21 or t[i]<-36 and t[i]<=t[i-3:i+4].min() and p>t[i]+6 and p<-24:return False
-              return True
-          def rate(z,n):w=np.where(ev(z)>-40)[0];return (w[-1]-w[0]+1)/100/n
-          def make(k,full,e,sw,mx=14,need=2):
-              B=[];n=len(re.sub('，','',full))
-              for j in range(mx):
-                  t=full if j<5 or not sw else '进入'+swap(full[2:],j-5)
-                  y=np.array(Z.generate(t+'，请注意。',pt,q,24000,speed=1.0,num_steps=8).samples,'float32');z=seg(y)
-                  z=fin(z) if z is not None else None
-                  if z is None or not clean(z):continue
-                  r=rate(z,n)
-                  if not .165<r<.25:continue
-                  if r<.205:
-                      z=st(z,r/.212).copy();w=np.where(ev(z)>-60)[0];z=z[:(w[-1]+4)*240]
-                  h=hear(z);m=match(h,e)
-                  if m<1:continue
-                  B.append((m+(score(z,h,t.replace('，',''))),h,t,z))
-                  if sum(b[0]>4 for b in B)>=need:break
-              if not B:return [k,0,'','','']
-              b=max(B,key=lambda b:b[0]);return [k,round(float(b[0]),2),b[1],b[2],ff('-f f32le -ar 24000 -ac 1 -i - -c:a libmp3lame -b:a 48k -reservoir 0 -write_xing 0 -id3v2_version 0 -f mp3 -',b[3].tobytes()).hex()]
-          def ex(k):
-              e=[so(p) for p in lp(say(k))]
-              for i,c in enumerate(k):
-                  if c=='佛' and len(e)==len(k):e[i]='fo'
-              return [so('jin'),so('ru')]+e
-          NUM={'20':'二十','25':'二十五','30':'三十','40':'四十','50':'五十','60':'六十','70':'七十','80':'八十'}
-          X=json.loads(open('voicex.bin','rb').read()[8:].split(b']]')[0]+b']]')
-          J=[(k,'进入'+say(k),ex(k),1) for k,_ in pk('roads3.bin')]
-          for k,*_ in X:t=cc(re.sub(r'\d+',lambda m:NUM[m[0]],k));J.append(('x:'+k,t,[so(p) for p in lp(re.sub('，','',t))],0))
-          if __name__=='__main__':
-              O=[]
-              for c,j in enumerate(J[w::W]):
-                  if time.time()-T0>5.2*3600:break
-                  O.append(make(*j,need=2 if j[3] else 4));print(c,*O[-1][:4],round(time.time()-T0),flush=True)
-                  if c%10==0:json.dump(O,open(f'o{w}.json','w'))
-              json.dump(O,open(f'o{w}.json','w'))
+          mv v /tmp/v; sudo apt-get -qq install -y ffmpeg >/dev/null; pip -q install numpy
+          cat > /tmp/w.py <<'P'
+          import json,glob,subprocess,numpy as np
+          G=dict(x.rsplit('=',1) for x in "運河路=109 大吉路=110 誠愛路=105 六家七路=133 南雅西路一段=164 龍新路=107 環河南路一段=154 自立南路=126 同盟三路=124 載興路=104 汀州路三段=149 健康三街=127 榮安三街=128 和順路=106 長興街一段=133 旱溪西路七段=158 自強北路=129 中央路四段=140 北安路一段=128 高鐵南路四段=165 崇德路三段=145 中豐新路=121 中山路中山路二段=204 中正三路=124 竹師路=105 大興西路三段=164 久堂路=107 環漢路四段=138 親民路=108 文心南五路=145 角潭路一段=134 永科王田大道=162 中北路=96 南港路一段=144 南京東路一段=162 寶山路一段=145 內湖路一段=134 瓊林路=108 豐勢路一段=148 明智路=97 x:車速較快，速限20公里=203 莊頂路=105 中豐路三段=149 安忠路=106 南寧路=99 楠梓路=103 嘉豐十一路二段=181 桃大路=110 南華一路=120 長沙路=111 沿山公路一段=164 溪下路一段=136 金城路一段=137 和平路一段=139 新庄街二段=148 長祥路=112 高鐵一路三段=156 東勢東路=122 孔營路=103 德安街=109 民生東路=129 新成路=113 國際一路=122 南環路三段=143 頂草路三段=153 景賢五路=121 千禧路=117 永豐路三段=142 高鐵南路三段=170 清豐三路=120 平東路一段=141 通山路=111 恒南路=98 昌平東五路=147 立德十一路=150 旗楠路=103 博愛三路=127 美溪路二段=147 學府路一段=138 旱溪西路二段=156 松竹北路=128 南華橫二路=144 快速路三段=142".split())
+          def pk(f):
+              b=open(f,'rb').read();n=int(b[:8]);return [(k,b[8+n+a:8+n+a+l]) for k,a,l in json.loads(b[8:8+n])]
+          def ff(a,x):return subprocess.run(('ffmpeg -v error '+a).split(),input=x,capture_output=True,check=True).stdout
+          O={o[0]:o for f in glob.glob('/tmp/v/t/*.json') for o in json.load(open(f))}
+          def cut(k,d):
+              if k not in G:return d
+              z=np.frombuffer(ff('-i - -ac 1 -ar 24000 -f f32le -',d),'float32')[:int(G.pop(k))*240].copy();z[-960:]*=np.cos(np.linspace(0,np.pi/2,960))**2
+              return ff('-f f32le -ar 24000 -ac 1 -i - -c:a libmp3lame -b:a 48k -reservoir 0 -write_xing 0 -id3v2_version 0 -f mp3 -',np.r_[z,np.zeros(960)].astype('float32').tobytes())
+          def save(f,S):
+              ix=[];a=0
+              for k,d in S:ix.append([k,a,len(d)]);a+=len(d)
+              h=json.dumps(ix,ensure_ascii=False,separators=(',',':')).encode();open(f,'wb').write(f'{len(h):08d}'.encode()+h+b''.join(d for _,d in S));print(f,len(S),a)
+          R=[];old=[]
+          for k,d in pk('roads6.bin')+[(k,b'') for k in ('福北路','淡海路')]:
+              o=O.get(k)
+              if o and o[1]:d=cut(k,bytes.fromhex(o[4]))
+              else:old.append(k)
+              if d:R.append((k,d))
+          print('old',old);assert len(old)<12 and len(R)>=7050
+          save('roads7.bin',R);X=[(k,cut('x:'+k,bytes.fromhex(O['x:'+k][4]))) for k,_ in pk('voicex.bin')];assert len(X)==28 and not G,G
+          save('voicex.bin',X)
+          s=open('nav.js',encoding='utf8').read()
+          for a,b in (("add('roads6',1)","add('roads7',1)"),("road6?1-","road7?1-"),("'roads6.bin'","'roads7.bin'"),("roads6：","roads7："),("voicex.bin?3","voicex.bin?4")):
+              assert s.count(a)==1,a;s=s.replace(a,b)
+          open('nav.js','w',encoding='utf8').write(s)
           P
-          python3 h.py ${{ matrix.a }}${{ matrix.b }} 40 2>&1 | grep -v 'resampler\|sample_rate\|^$'
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: 'o${{ matrix.a }}${{ matrix.b }}', path: '/tmp/o*.json'}
-  pack:
-    needs: gen
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {path: /tmp/o, merge-multiple: true}
-      - run: |
+          python3 /tmp/w.py
+          node --check nav.js
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout -q --orphan vox; git rm -rfq --cached .; mkdir t; mv /tmp/o/*.json t; git add t; git commit -qm takes; git push -qf origin vox
+          git rm -q roads6.bin; git add roads7.bin voicex.bin nav.js; git commit -qm "路名及提醒語音重錄"; git push -q
