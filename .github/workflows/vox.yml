@@ -2,38 +2,28 @@ name: vox
 on: {push: {branches: [main], paths: ['.github/workflows/vox.yml']}}
 permissions: {contents: write}
 jobs:
-  gen:
+  vox:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 2}
       - run: |
-          cp voice3.bin /tmp; git show HEAD~1:.github/workflows/vox.yml > /tmp/old.yml; sudo apt-get -qq install -y ffmpeg >/dev/null; pip -q install sherpa-onnx==2.0.4 numpy pypinyin jieba opencc-python-reimplemented speechmos onnxruntime librosa; cd /tmp
-          U=https://github.com/k2-fsa/sherpa-onnx/releases/download; curl -fsSLO $U/vocoder-models/vocos_24khz.onnx
-          for f in tts-models/sherpa-onnx-zipvoice-distill-int8-zh-en-emilia asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17; do curl -fsSL $U/$f.tar.bz2 | tar xj; done
-          cat > r.py <<'P'
-          import sys
-          sys.argv=['g','0','1'];x=open('old.yml').read();a=x.index("<<'P'")+6;b=x.index("\n          P\n")
-          g='\n'.join(l[10:] for l in x[a:b].split('\n'));exec(g[:g.index("R=dict(pk('roads3")])
-          H={'鯤鯓路':'坤身路 昆身路 昆申路 鲲身路','仕豐南路':'士丰南路 是丰南路 市封南路 事风南路','仕豐路':'士丰路 是丰路 市封路 事风路','實業路':'食叶路 石业路 时叶路 实夜路','善美大道':'擅美大道 扇美大道 善镁大道 膳美大道','九芎橋路':'九兄桥路 久胸桥路 九凶桥路','福北路':'福北路 服北路 扶北路 幅北路','淡海路':'氮海路 淡海路 诞海路 但海路','原竹路':'圆竹路 元竹路 原烛路 园竹路'}
-          O=[]
-          for k,l in H.items():
-              l=l.split();e=[so(p) for p in ['jin','ru']+lp(l[0])];best=None;c=0;S=[]
-              for j in range(60):
-                  t=l[j%len(l)];y=np.array(Z.generate('进入'+t+'。',pt,q,24000,speed=(.95,1.0,.9,.85,.92)[j%5],num_steps=8).samples,'float32');i=np.where(np.abs(y)>.006)[0]
-                  if len(i)<4000:continue
-                  y=np.r_[y,np.zeros(4800)][max(0,i[0]-1200):i[-1]+3600].copy();y=y*.162/np.sqrt(np.mean(y[np.abs(y)>.01]**2))
-                  if np.abs(y).max()>.95:y=np.tanh(y/.95)*.95
-                  y[:240]*=np.linspace(0,1,240);y[-2400:]*=np.linspace(1,0,2400);y=y.astype('float32');h=hear(y);S.append(h[2:])
-                  if match(h,e)<2 or not .13<len(y)/24000/len(e)<.42:continue
-                  v=score(y,h,'进入'+l[0]);c+=1
-                  if not best or v>best[0]:best=(v,y,h,t)
-                  if c>2:break
-              print(k,c,best and best[2:],S,flush=True)
-              O.append([k,2,round(float(best[0]),2),best[2],best[3],ff('-f f32le -ar 24000 -ac 1 -i - -c:a libmp3lame -b:a 48k -reservoir 0 -write_xing 0 -id3v2_version 0 -f mp3 -',best[1].tobytes()).hex()] if best else [k,0,0,' '.join(S),'',''])
-          json.dump(O,open('o20.json','w'))
+          git fetch -q origin vox; mkdir /tmp/v; git archive FETCH_HEAD | tar x -C /tmp/v
+          python3 - <<'P'
+          import json
+          def pk(f):
+              b=open(f,'rb').read();n=int(b[:8]);return {k:b[8+n+a:8+n+a+l] for k,a,l in json.loads(b[8:8+n])}
+          D=pk('roads4.bin')
+          for i in range(21):
+              for r in json.load(open(f'/tmp/v/t/o{i}.json')):
+                  if r[1]:D[r[0]]=bytes.fromhex(r[5])
+          ix=[];o=[];p=0
+          for k in pk('roads3.bin'):
+              if k in D:ix.append([k,p,len(D[k])]);o.append(D[k]);p+=len(D[k])
+          h=json.dumps(ix,ensure_ascii=False,separators=(',',':')).encode();open('roads5.bin','wb').write(f'{len(h):08d}'.encode()+h+b''.join(o))
           P
-          python3 r.py
-          cd $GITHUB_WORKSPACE; git config user.name bot; git config user.email bot@users.noreply.github.com
-          git fetch -q origin vox; git checkout -q -f FETCH_HEAD; mv /tmp/o20.json t; git add t/o20.json; git commit -qm more; git push -q origin HEAD:vox
+          sed -i 's/roads4/roads5/g; s/road4?1/road5?1/g' nav.js
+          echo '66308115da053ca47d236b6c29a34384f4b13bad9cebc793e29babb95a61cdeb  roads5.bin' | sha256sum -c
+          echo '12711dc5d6de8ff77509fc7054de7c297ecf837e14d2ce7eb3262fc9d37f0e40  nav.js' | sha256sum -c
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git rm -q roads4.bin; git add nav.js roads5.bin; git commit -qm 'all road voice update'; git push -q; git push -q origin :vox
