@@ -1,0 +1,51 @@
+name: put
+on: {push: {branches: [main], paths: ['.github/workflows/put.yml']}}
+permissions: {contents: write}
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/w.py <<'PYEND'
+          f='nav.js';s=open(f,encoding='utf8').read()
+          def r(a,b):
+              global s
+              assert s.count(a)==1,(s.count(a),a[:80]);s=s.replace(a,b)
+          # 岔路另一側為匝道者，改報靠左或靠右行駛
+          r(".map(x=>x.begin_heading)})}",".map(x=>x.begin_heading),r:(e.end_node?.intersecting_edges||[]).filter(x=>x.use==='ramp').map(x=>x.begin_heading)})}")
+          r("if(h.length)F.push({k:e.b,h})","if(h.length)F.push({k:e.b,h,r:h.every(x=>e.r.includes(x))?(h[0]-n.h0+540)%360-180:0})")
+          r("const ex=n.some(x=>EXP.test(x));out.push({k:f.k,t:ex?","const ex=n.some(x=>EXP.test(x)),hw=far1(p,[24.28008,120.67172])<.12;if(f.r&&!ex){const z=f.r>0?['左','右']:['右','左'];out.push({k:f.k,t:`請靠${z[0]}行駛，${z[1]}側為${hw?'高速公路':''}匝道`,u:0});continue}out.push({k:f.k,t:ex?")
+          # 圖資方向有誤之路段：依實地情形改為直行
+          r("const again=async f=>{","""// 圖資方向有誤，以致繞行之路段：a 為原路口、m 為繞行途中、w 為實際可直行之道路，o 為各去向之銜接處
+          const RVS=[{a:[24.27375,120.664947],m:[24.273471,120.663332],w:[[24.272796,120.663965],[24.272691,120.663844],[24.272592,120.663717],[24.272501,120.663583],[24.272418,120.663443],[24.272339,120.663288],[24.272286,120.663175],[24.272236,120.663049],[24.272191,120.662921],[24.272123,120.662678],[24.272032,120.662328],[24.27168,120.660719],[24.271621,120.660448]],n:'三民路',o:[{y:10,w:[[24.271802,120.660357],[24.271985,120.660221]]},{y:15,w:[[24.271516,120.660481],[24.271338,120.660511],[24.271049,120.660539],[24.270757,120.660567],[24.270236,120.660605],[24.269899,120.660647]]}]}];
+          const rev=M=>{for(const v of RVS){const a=nearest(M,v.a);if(a.d>.006)continue;const m=nearest(M,v.m,a.k,a.k+.5);if(m.d>.006||m.k<a.k+.05)continue;const o=v.o.map(o=>({...o,n:nearest(M,o.w.at(-1),m.k,m.k+1.2)})).filter(o=>o.n.d<.006).sort((x,y)=>x.n.k-y.n.k)[0];if(!o)continue;const A=a.k,Z=o.n.k,E0=M.E.filter(x=>x.k>A+.02&&x.k<Z-.02);if(E0.some(x=>x.s))continue;
+            const W=[v.a,...v.w,...o.w],k1=[A];for(let i=1;i<W.length;i++)k1.push(k1[i-1]+far1(W[i-1],W[i]));const d=k1.at(-1)-Z,i=M.K.findIndex(q=>q>=A-.0005),j=M.K.findIndex(q=>q>Z+.0005),P1=j<0?[]:M.P.slice(j),K1=j<0?[]:M.K.slice(j).map(q=>q+d);M.P.splice(i,M.P.length,...W,...P1);M.K.splice(i,M.K.length,...k1,...K1);
+            const E1=M.E.filter(x=>x.s?1:x.k<A-.02||x.k>Z+.02).map(x=>x.k>=Z-.02?{...x,k:x.k+d}:x);E1.push({k:k1[v.w.length],y:o.y,n:v.n});E1.sort((x,y)=>x.k-y.k);M.E.splice(0,M.E.length,...E1);
+            for(const q of['L','T'])if(M[q])M[q]=M[q].map(t=>t[1]<=A||t[0]>=Z?t:t[0]<A?[t[0],A,...t.slice(2)]:t[1]>Z?[Z,...t.slice(1)]:null).filter(Boolean).map(t=>t[0]>=Z-1e-9?[t[0]+d,t[1]+d,...t.slice(2)]:t)}return M},rvin=(M,k)=>RVS.some(v=>{const n=nearest(M,v.w[1]);return n.d<.004&&k>n.k-.2&&k<n.k+.65});
+          const again=async f=>{""")
+          r("feat(R,o);store.set('swap-nav',o);","feat(R,o);rev(o);store.set('swap-nav',o);")
+          r("const D=K.at(-1),t=turns(l,0),off=D-x0.k;","const t=turns(l,0);rev({P,K,E:t.E});const D=K.at(-1),off=D-x0.k;")
+          r("E.D=E.D??b});","E.D=E.D??b});rev({P,K,E});b=K.at(-1);E.D=E.find(x=>x.w).k;")
+          r("if(n.d<.03&&n.k>k+.05&&!M.E.some(x=>x.y&&Math.abs(x.k-n.k)<.1))","if(n.d<.03&&n.k>k+.05&&!rvin(M,n.k)&&!M.E.some(x=>x.y&&Math.abs(x.k-n.k)<.1))")
+          r("if(n.d<.03&&n.k>k+.05)M.E.push({k:n.k,...(q.u>0?","if(n.d<.03&&n.k>k+.05&&!rvin(M,n.k))M.E.push({k:n.k,...(q.u>0?")
+          # 已保存之路線重新規劃一次
+          r("WAYP={quiet:'Q',less:'G',fast:'H'},wayOf=id=>({Q:'quiet',E:'less',G:'less'})[id[0]]||'fast'","WAYP={quiet:'T',less:'R',fast:'S'},wayOf=id=>({Q:'quiet',T:'quiet',E:'less',G:'less',R:'less'})[id[0]]||'fast'")
+          # 地圖跟隨：縮短返回時間、返回後恢復近距離、行駛中比例放大、觸控狀態遺漏時自動恢復
+          r("拖曳檢視後 15 秒或按鈕回到目前位置","行駛中拖曳或縮小檢視後數秒自動回到目前位置，停車時為 15 秒，亦可按鈕返回")
+          r("let zm=0,hold=0,touch=0,pin=0,drag=0,view=null;","let zm=0,hold=0,touch=0,tt=0,pin=0,drag=0,wid=0,view=null;const rid=()=>(view?.v??0)>=8,kpt=()=>Date.now()+(rid()?4000:15000),bkb=()=>{$('back').hidden=!(on&&(drag||(pin?map.getZoom()-view.zoom:zm)<-.2))};")
+          r("if(touch||Date.now()<hold)return;if(pin){zm=map.getZoom()-o.zoom;pin=0}if(drag){drag=0;$('back').hidden=true}map.easeTo({...o,","if(touch&&Date.now()-tt>5000)touch=0;if(touch||Date.now()<hold)return;if(pin){zm=map.getZoom()-o.zoom;pin=0}const j=drag;drag=0;if(zm<0&&(j||rid()&&Date.now()>wid))zm=0;bkb();map.easeTo({...o,...(j?{duration:0}:{}),")
+          r("if(drag&&(touch||Date.now()<hold)){hold=Date.now()+15000;","wid=Date.now()+8000;if(drag&&(touch||Date.now()<hold)){hold=kpt();")
+          r("t=e=>{touch=e.touches.length};for(const n of['touchstart','touchend','touchcancel'])c.addEventListener(n,t,{passive:true});","t=e=>{touch=e.touches.length;tt=Date.now()};c.addEventListener('touchstart',t,{passive:true});c.addEventListener('touchmove',()=>{tt=Date.now()},{passive:true});for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(touch)t(e)},{capture:true,passive:true});")
+          r("if(on&&e.originalEvent){pin=1;hold=Date.now()+(drag?15000:1200)}","if(on&&view&&e.originalEvent){pin=1;wid=Date.now()+8000;hold=drag?kpt():Date.now()+1200;bkb()}")
+          r("drag=1;hold=Date.now()+15000;$('back').hidden=false}","drag=1;hold=kpt();bkb()}")
+          r("if(on&&e.originalEvent)hold=Date.now()+(drag?15000:1200)})","if(on&&e.originalEvent)hold=drag?kpt():Date.now()+1200})")
+          r("$('back').onclick=()=>{hold=0;touch=0;map.stop();","$('back').onclick=()=>{hold=touch=pin=0;zm=Math.max(0,zm);if(!view)return;map.stop();")
+          r("zoom:s>60?15.6:16.6,","v:s,zoom:17.2-Math.max(0,Math.min(1,(s-50)/30))*.8,")
+          open(f,'w',encoding='utf8').write(s)
+          PYEND
+          python3 /tmp/w.py
+          echo '3a28b1f067449adf169feaaf72f658b22f53c6a8f64ddfc6c53e242c9361ce54  nav.js' | sha256sum -c
+          git rm -q .github/workflows/put.yml; git add nav.js
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm '導航試用：修正後神路繞行、匝道提示與地圖跟隨' && git push -q
