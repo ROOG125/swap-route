@@ -1,0 +1,42 @@
+name: put
+on: {push: {branches: [main], paths: ['.github/workflows/put.yml']}}
+permissions: {contents: write}
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/w.py <<'P'
+          s=open('nav.js',encoding='utf8').read()
+          def r(a,b):
+              global s
+              assert s.count(a)==1,(s.count(a),a[:70]);s=s.replace(a,b)
+          r("e.hidden=false;if(RN.w){if(able())talk(","e.hidden=false;clearTimeout(rain.w);rain.w=setTimeout(rain,36e5,m);clearTimeout(rnt.h);const was=rain.m===m&&rain.v;rain.m=m;rain.v=RN.w;if(RN.w){if(able()&&!was)talk(")
+          r("const M=full||N;if(RN?.id===M.id","const M=N,k0=k;if(M.K.at(-1)-k0<3)return;if(RN?.id===M.id")
+          r("if(c<3)setTimeout(rain,6e4,m,c+1)};","clearTimeout(rain.w);rain.w=c<3?setTimeout(rain,6e4,m,c+1):setTimeout(rain,36e5,m)};")
+          r("const D=M.K.at(-1),n=Math.max(1,Math.min(10,Math.ceil(D/12))),S=M.E.filter(x=>x.s&&!x.e)","const D=M.K.at(-1)-k0,n=Math.max(1,Math.min(10,Math.ceil(D/12))),S=M.E.filter(x=>x.s&&!x.e&&x.k>k0)")
+          r("const k=D*i/n,p=spot(M,k)","const k=k0+D*i/n,p=spot(M,k)")
+          r("(k*1.7+S.filter","((k-k0)*1.7+S.filter")
+          r("僅於按下「開始導航」後查詢；","僅於按下「開始導航」後查詢，行駛中每小時更新，由無雨轉為有雨時始播報；")
+          r("E:[...t.E,{...x0,k:D,z:t.z},","E:[...t.E,{...x0,k:D,z:t.z,o:t.E.some(e=>UY(e)&&D-e.k<.8)?1:0},")
+          r("else setTimeout(()=>{if(m===ses)e.hidden=true},2e4)","else rnt.h=setTimeout(()=>{if(m===ses)e.hidden=true},2e4)")
+          r("function ready(){shade();names();","""// 對向換電站：以本次實際路線核對，前後 0.8 公里內須迴轉或位於左側者。查詢時比較鄰近之站，里程增加以 1.5 公里為限
+          const UY=e=>e.y===12||e.y===13,opps=()=>N.E.filter(x=>x.s&&!x.g&&!x.e&&N.Q[x.s]).filter(x=>{const u=N.E.some(e=>UY(e)&&e.k<=x.k+.001&&x.k-e.k<.8);x.o=u?1:0;return u||x.z==='左側'||N.E.some(e=>UY(e)&&e.k>x.k&&e.k-x.k<.8)});
+          const oppn=()=>{const L=opps();return L.length?`<span class="bad">第 ${L.map(x=>x.s).join('、')} 站位於對向，換電須迴轉或待轉。</span><button id="opb" style="display:block;width:100%;margin:6px 0">查詢順向換電站</button>`:''};
+          let opt=0;const opp=()=>{const L=opps(),me=++opt;$('list').innerHTML='<button id="x" class="p" style="width:100%">關閉</button><h3 style="margin:16px 0 4px">對向換電站</h3><div>改選後將重新規劃路線。</div><ol style="list-style:none;padding:0">'+L.map(x=>`<li><b>第 ${x.s} 站　${esc(x.n)}</b><div id="op${x.s}"></div><button data-q="${x.s}" style="width:100%;margin-top:6px">查詢附近順向站</button></li>`).join('')+'</ol>';$('list').hidden=false;$('x').onclick=()=>{opt++;$('list').hidden=true};let lk=0;
+            const seek=async(x,b)=>{const e=$('op'+x.s),live=()=>me===opt&&!on;if(!navigator.onLine){e.textContent='目前沒有網路，請連線後再查詢。';return}if(lk)return;lk=1;b.hidden=true;const Q=N.Q,a=Q[x.s-1],s=Q[x.s],z=Q[x.s+1],K=[0,...N.E.filter(y=>y.s).map(y=>y.k)],old=K[x.s+1]-K[x.s-1],R=RG(),R0=x.s===1?R*(+store.get('swap-last')?.pct||100)/100:R,ll=q=>({lat:q.p,lon:q.q}),C=ST.filter(o=>!Q.some(q=>far1([q.p,q.q],[o.p,o.q])<.05)&&!shut(o)&&!closed(o,x.k)).map(o=>({s:o,d:far1([o.p,o.q],[s.p,s.q])})).filter(o=>o.d<=8).sort((a,b)=>a.d-b.d).slice(0,5),G=[];let bad=0;
+              for(const[i,o]of C.entries()){e.textContent=`比對中（${i+1}／${C.length}）…`;try{if(i)await wait(1100);const l=(await SC([ll(a),ll(o.s),ll(z)])).trip.legs,[u,v]=l,near=(m,r)=>{let t=0;for(const y of r?[...m].reverse():m){if(y.type===12||y.type===13)return 1;if((t+=y.length)>.8)return 0}return 0},n=u.summary.length+v.summary.length-old;if(!live())return;if(!near(u.maneuvers,1)&&!near(v.maneuvers)&&u.maneuvers.at(-1).type!==6&&n<=1.5&&u.summary.length<=R0&&v.summary.length<=R)G.push({s:o.s,n})}catch{bad=1}if(!live())return;if(G.length>2)break}
+              lk=0;e.innerHTML=G.length?G.sort((a,b)=>a.n-b.n).map((o,i)=>`<div style="margin-top:10px;color:inherit!important"><b>${esc(o.s.n)}</b><div>${esc(o.s.a)}</div><div>${o.n>=.1?'里程約增加 '+m10(o.n):o.n<=-.1?'里程約減少 '+m10(-o.n):'里程相近'}</div><button data-g="${i}" style="width:100%;margin-top:4px">改選此站</button></div>`).join(''):bad?'查詢未完成，請稍後再試。':'附近無合適之順向站。';if(!G.length&&bad)b.hidden=false;
+              for(const q of e.querySelectorAll('[data-g]'))q.onclick=()=>{const t=G[+q.dataset.g].s,L=store.get('swap-last'),w=ST.find(o=>far1([o.p,o.q],[s.p,s.q])<.02&&L?.stops?.includes(o.id));if(w){L.stops=L.stops.map(i=>i===w.id?t.id:i);L.alt={...L.alt,[t.id]:L.alt?.[w.id]||w.n};delete L.alt[w.id];store.set('swap-last',L)}location.reload()}};
+            for(const b of $('list').querySelectorAll('[data-q]'))b.onclick=()=>seek(L.find(x=>x.s===+b.dataset.q),b);if(L.length===1)$('list').querySelector('[data-q]').click()};
+          function ready(){shade();names();""")
+          r("""<span id="cn"></span><br>'+(cease?""","""<span id="cn"></span><br>'+oppn()+(cease?""")
+          r("rnv().hidden=true;rnt();camn();","rnv().hidden=true;if($('opb'))$('opb').onclick=opp;rnt();camn();")
+          open('nav.js','w',encoding='utf8').write(s)
+          P
+          python3 /tmp/w.py
+          printf '%s\n' '0203e23d4436f04577666f3ca2ff6f45f7a34ca9fea0a7985407dc49d595d857  nav.js' | sha256sum -c
+          git rm -q .github/workflows/put.yml; git add nav.js
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm '試用導航：對向換電站提醒及查詢；下雨預報每小時更新' && git push -q
