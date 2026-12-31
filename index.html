@@ -285,7 +285,7 @@ function draw(){
   const A=start(),B=goal(),P=[A,...stops,B],{full,first}=lim(),own=plan.addr&&!fix(plan)&&!/\d+號/.test(plan.addr)&&stops.length,dest=fix(plan)&&!(plan.place?.tx&&(!stops.length||/\d+號/.test(plan.addr)))?ll(B):plan.addr?(/^.{2}[市縣]/.test(plan.addr)?'':(plan.place?.wide?plan.t[0]:plan.t.join(''))+' ')+plan.addr:office(plan.t);
   const L=P.slice(1).map((p,i)=>rd(P[i],p)),guess=P.slice(1).some((p,i)=>!known(P[i],p)),tot=L.reduce((a,b)=>a+b,0),bad=L.some((d,i)=>d>(i?full:first));
   $('res').hidden=false;$('try').hidden=!!plan.addr&&!fix(plan);
-  $('msg').hidden=!bad&&!guess;$('msg').innerHTML=(bad?'<span class="bad">有路段超過可行駛里程，請於該路段加入換電站，或重新排入。</span>':'')+(guess?'<span class="bad">部分里程為直線估算，尚未核對實際道路，山區可能相差甚大。請於連線時按「排入換電站」。</span>':'');
+  const part=plan.part&&stops.length;$('msg').hidden=!bad&&!guess&&!part;$('msg').innerHTML=(bad?'<span class="bad">有路段超過可行駛里程，請於該路段加入換電站，或重新排入。</span>':'')+(guess?'<span class="bad">部分里程為直線估算，尚未核對實際道路，山區可能相差甚大。請於連線時按「排入換電站」。</span>':'')+(part?`<span class="bad"${bad||guess?' style="display:block;margin-top:6px"':''}>順向換電站未完成比對，請於連線良好時重新按「排入換電站」。</span>`:'');
   $('sum').textContent=`全程約 ${Math.round(tot)} 公里，換電 ${stops.length} 次`;
   const seg=[],T=[...stops.map(ll),dest],W=own?T.slice(0,-1):T; // 自填目的地另成一段，避免選擇地點時遺失換電站
   for(let i=0;i<W.length;i+=10)seg.push([i,W.slice(i,i+10)]);if(own)seg.push([W.length,[dest]]);
@@ -319,14 +319,14 @@ async function run(scroll){
     try{await learn(P)}catch{break}
     if(my!==runs||plan!==p)return;
   }
-  p.alt={};p.opp={};if(navigator.onLine&&stops.length&&window.lean){try{await window.lean(p,()=>my===runs&&plan===p)}catch{}if(my!==runs||plan!==p)return}
+  p.alt={};p.opp={};p.part=stops.length&&!navigator.onLine?1:0;if(navigator.onLine&&stops.length&&window.lean){try{await window.lean(p,()=>my===runs&&plan===p)}catch{p.part=1}if(my!==runs||plan!==p)return}
   edit(0);setStep(null);plan.v=navigator.onLine?2:1;plan.nite=dark()?1:0;draw();if(scroll)$('msg').parentElement.scrollIntoView({block:'start'});
 }
 let stepMem=null;const setStep=v=>{stepMem=v;store.set('swap-step',v)}; // 導航進度，保留 12 小時
 $('at').addEventListener('change',()=>{if(plan){Object.assign(plan,depart(),{stuck:false});times();store.set('swap-last',{...plan,gps:null,stops:stops.map(s=>s.id)})}});
 document.addEventListener('click',e=>{const g=e.target.dataset.again;if(g)$(g==='1'?'gps':'go').click()});
 document.addEventListener('click',e=>{const m=e.target.dataset.net;if(m&&plan){pick=m==='o';draw()}const a=e.target.closest('[data-step]');if(!a)return;setStep({sig:$('nav').dataset.sig,k:+a.dataset.step,t:Date.now()});setTimeout(()=>{if(plan)draw()},a.href?800:0)});
-function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))run();else if((s.v||0)<(navigator.onLine?2:1)){stops=r;if(store.get('swap-gps'))return $('go').click();run()}else{plan.v=s.v;plan.nite=s.nite;plan.alt=s.alt;plan.opp=s.opp;stops=r;draw()}relocate()} // 舊版或離線時排定的路線，載入時自動重新排站
+function show(s){setGps(null);fill(s);plan=form();const r=(s.stops||[]).map(i=>BY[i]);if(!s.stops||r.includes(undefined))run();else if((s.v||0)<(navigator.onLine?2:1)){stops=r;if(store.get('swap-gps'))return $('go').click();run()}else{plan.v=s.v;plan.nite=s.nite;plan.alt=s.alt;plan.opp=s.opp;plan.part=s.part;stops=r;draw()}relocate()} // 舊版或離線時排定的路線，載入時自動重新排站
 function relocate(){const w=plan;if(w&&store.get('swap-gps')&&navigator.geolocation)navigator.geolocation.getCurrentPosition(({coords:c})=>{const g={p:c.latitude,q:c.longitude};if(plan!==w||w.gps||km(g,pt(w.f))>27)return;setGps(g);w.gps=g;draw()},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})} // 載入既有路線時，改以實際位置起算
 function listSaved(){$('quick').hidden=!saved.length;$('quick').innerHTML='<b>常用路線</b><div>'+saved.map((s,i)=>`<button data-q="${i}">${esc(s.name)}</button>`).join('')+'</div>';$('saved').innerHTML=saved.map((s,i)=>`<div class="row"><button data-load="${i}">${esc(s.name)}</button><button data-rm="${i}">刪除</button></div>`).join('')||'<p class="sub">尚無儲存的路線。</p>'}
 
