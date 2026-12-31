@@ -1,0 +1,24 @@
+name: put
+on: {push: {branches: [main], paths: ['.github/workflows/put.yml']}}
+permissions: {contents: write}
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/w.py <<'P'
+          import hashlib
+          s=open('nav.js',encoding='utf8').read()
+          def r(a,b):
+              global s
+              assert s.count(a)==1,(s.count(a),a);s=s.replace(a,b)
+          r("near&&d<=.3&&s>r+10)","near&&d<=.3&&s>r+5)")
+          r("className=r&&s>r+10?","className=r&&s>r+(near&&d<=.3?5:10)?")
+          assert hashlib.sha256(s.encode()).hexdigest()=='94b1f4b9e29ce6d50f37d981e46733279bc2f898a44b69c7db23fb648e91f4fa'
+          open('nav.js','w',encoding='utf8').write(s)
+          P
+          python3 /tmp/w.py
+          git rm -q .github/workflows/put.yml || true
+          git add nav.js; git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm '測速照相前 300 公尺內超過速限 5 公里即提醒'; git push -q || (git reset -q --soft HEAD~1; git restore --staged --worktree .github; git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm '測速照相前 300 公尺內超過速限 5 公里即提醒' && git push -q)
