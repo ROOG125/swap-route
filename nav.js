@@ -77,7 +77,7 @@ async function build(Q){const way=wayN(),id=WAYP[way]+Q.map(s=>s.id).join(),old=
     // 含禁行機車路段者，該段改採普通重型機車可行駛之路線
     for(let j=0;j<l.length-1;j++){if(legs[i+j].ok)continue;const say=p=>tell(`查核機車禁行路段中（第 ${i+j+1} 段／共 ${Q.length-1} 段，${Math.round(p*100)}%）…`);say(0);try{const b=await barred(legs[i+j],say);if(b){await wait(1100);try{legs[i+j]=(await again(()=>go('motor_scooter',[l[j],l[j+1]],30,{use_primary:1}))).trip.legs[0];ban.push(...b)}catch{bad.push(...b.length?b:['未命名道路'])}}}catch{unsure=1}await wait(1100)}}
  
-  const T=[];for(let i=0;i<legs.length;i++){tell(`核對橋樑與岔路中（${i+1}／${legs.length}）…`);if(legs[i].t){T.push(legs[i].t);continue}T.push(await trace({encoded_polyline:legs[i].shape}));await wait(1100)}
+  const T=[];for(let i=0;i<legs.length;i++){tell(`核對橋樑與岔路中（${i+1}／${legs.length}）…`);if(legs[i].t){T.push(legs[i].t);continue}const sl=S=>dec(S).reduce((a,p,j,q)=>j?a+far1(q[j-1],p):0,0),L0=sl(legs[i].shape);let t0=await trace({encoded_polyline:legs[i].shape});if(Math.abs(sl(t0.shape)-L0)>.05)try{await wait(1100);const t1=await get(V+'trace_attributes',{method:'POST',body:JSON.stringify({encoded_polyline:legs[i].shape,...TR,costing:'motor_scooter'})});if(Math.abs(sl(t1.shape)-L0)<Math.abs(sl(t0.shape)-L0))t0=t1}catch{}T.push(t0);await wait(1100)}
   const R=trail(T),W=await under(R,tell);
   const B=detect(R,W).map(b=>b.u&&alt.P.length&&![.08,.12,.16].every(x=>nearest(alt,spot(R,b.k+x)).d<.003)?{...b,t:'前方有橋，請看路牌',u:0}:b);
   // 依各段起點里程換算轉彎及換電站位置
@@ -189,8 +189,10 @@ let hills=0;const hill=async M=>{if(M.H||hills||!navigator.onLine)return;hills=1
 // 路線變更時：保留後段之高低，新路段先以平路計，查得後補上
 const hcut=(O,x,off,D)=>{if(!O.H)return undefined;const c=Gk(x,O);return[[0,c],[D,c],...O.H.filter(h=>h[0]>x).map(h=>[h[0]+off,h[1]])]},hadd=async(M,a,b)=>{const S=await profile(M,a,b);if(N!==M)return;const H=M.H||[],c=Gk(a),t=S.at(-1)[1];M.H=[...H.filter(h=>h[0]<a),...S.map(x=>[x[0],c+x[1]]),...H.filter(h=>h[0]>b).map(h=>[h[0],h[1]+t])];if(hv===M)hk=k};
 const swapTo=M=>{N=M;M.C=cams(M);for(const m of[map,mini])m?.getSource?.('way')?.setData(geo(N.P))};
-const refine=async(M,a,b)=>{try{const i=M.K.findIndex(q=>q>=a+.15),S=M.P.slice(i,M.K.findIndex(q=>q>=b-1e-6)+1);if(i<0||S.length<2)return;await wait(1100);const R=trail([await trace({shape:S.map(a=>({lat:a[0],lon:a[1]}))})]);await wait(1100);const B=detect(R,await under(R,()=>{}));if(N!==M)return;for(const t of bends(R)){const n=nearest(M,spot(R,t.k),a,b);if(n.d<.03&&n.k>k+.05&&!rvin(M,n.k)&&!M.E.some(x=>x.y&&Math.abs(x.k-n.k)<.1))M.E.push({...t,k:n.k})}
-    for(const q of B){const n=nearest(M,q.p,a,b);if(n.d<.03&&n.k>k+.05&&!rvin(M,n.k))M.E.push({k:n.k,...(q.u>0?{t:'前方有橋，請看路牌',u:0}:{t:q.t,u:q.u})})}M.E=mark(M,M.E);const L={P:M.P,K:M.K,E:M.E.filter(x=>x.k>a&&x.k<=b)};feat(R,L,b);if(L.T)M.T=[...(M.T||[]),...L.T.filter(t=>t[0]>=a)].sort((x,y)=>x[0]-y[0]);M.L=[...lims(R).map(([x,y,v])=>[nearest(M,spot(R,x+.002),a,b).k,nearest(M,spot(R,Math.max(x+.003,y-.002)),a,b).k,v]),...(M.L||[]).filter(t=>t[1]<=a||t[0]>=b-.01)].sort((x,y)=>x[0]-y[0]);names();await wait(1100);await hadd(M,a,b)}catch{}};
+// 圖資比對偶有誤入旁側道路再折返之情形：路線本身於該處未轉向者，不列為轉彎
+const truly=(M,n,t)=>{const h=(a,b)=>brn(spot(M,Math.max(0,n.k+a)),spot(M,Math.max(.001,n.k+b))),d=(t.c?(h(.05,.15)-h(-.12,-.02)):(h(.008,.04)-h(-.04,-.008)))+540;const w=d%360-180;return Math.abs(w)>=(t.c?28:35)&&(w>0)===/^(9|10|11|23)$/.test(t.y)};
+const refine=async(M,a,b)=>{try{const i=M.K.findIndex(q=>q>=a+.15),S=M.P.slice(i,M.K.findIndex(q=>q>=b-1e-6)+1);if(i<0||S.length<2)return;await wait(1100);const R=trail([await trace({shape:S.map(a=>({lat:a[0],lon:a[1]}))})]);await wait(1100);const B=detect(R,await under(R,()=>{}));if(N!==M)return;for(const t of bends(R)){const n=nearest(M,spot(R,t.k),a,b);if(n.d<.03&&n.k>k+.05&&truly(M,n,t)&&!rvin(M,n.k)&&!M.E.some(x=>x.y&&Math.abs(x.k-n.k)<.1))M.E.push({...t,k:n.k})}
+    for(const q of B){const n=nearest(M,q.p,a,b);if(n.d<.03&&n.k>k+.05&&!rvin(M,n.k))M.E.push({k:n.k,t:q.t,u:q.u})}M.E=mark(M,M.E);const L={P:M.P,K:M.K,E:M.E.filter(x=>x.k>a&&x.k<=b)};feat(R,L,b);if(L.T)M.T=[...(M.T||[]),...L.T.filter(t=>t[0]>=a)].sort((x,y)=>x[0]-y[0]);M.L=[...lims(R).map(([x,y,v])=>[nearest(M,spot(R,x+.002),a,b).k,nearest(M,spot(R,Math.max(x+.003,y-.002)),a,b).k,v]),...(M.L||[]).filter(t=>t[1]<=a||t[0]>=b-.01)].sort((x,y)=>x[0]-y[0]);names();await wait(1100);await hadd(M,a,b)}catch{}};
 const SC=(q,ms=12000)=>mend(q=>get(V+'route',{method:'POST',body:JSON.stringify({locations:q,costing:'motor_scooter',costing_options:{motor_scooter:{use_highways:0,use_tolls:0,use_ferry:0,use_primary:wayN()==='quiet'?0:1,maneuver_penalty:wayN()==='quiet'?30:60}}})},ms),q);
 const keepV=()=>({...Object.fromEntries(Object.entries(said).filter(([q])=>q[0]==='v'||q[0]==='c')),joined:1,last:Date.now()});
 // 臨時換電：以往返合計里程較短者為先，須迴轉之站每次以 1 公里折計，並以實際道路逐一核對，至多三站；換電後接回原定之下一站
@@ -315,8 +317,8 @@ function step(p,s,h,acc=0){here=p;lgt(p,s,acc);if(npS&&!sim){npM=s>8?npM+1:0;if(
   if(s<5)still||=now;else if(s>8){moved=still&&now-still>=20000?1:moved;still=0}
   if(beacon&&point(p,h)){card(null);$('sp').hidden=true;return}
   if(!ok){tile('下一站','—');tb();card(null);$('sp').hidden=true;if(lost<3)return;const S=N.E.find(x=>x.s&&said['v'+x.n]&&N.Q.some(q=>q.n===x.n&&far1(p,[q.p,q.q])<.15));if(S){$('dist').textContent=S.g?'目的地附近':'換電站附近';tell(S.n);return}$('arw').setAttribute('d',n.rev?UT:U);$('dist').textContent=n.rev?'行駛方向相反':'不在路線上';const out=!sim,J=said.joined;if(!said.off&&(J||lost>20&&s>8)){said.off=1;talk(n.rev?'行駛方向與路線相反':J?'已偏離路線':'尚未進入路線')}
-    if(out&&!busy&&s>8&&lost>(n.rev?5:J?3:20)&&(n.rev||n.d>Math.max(.06,acc/1000+.03))&&now>next){if(navigator.onLine)reroute(p,h);else noln=1}
-    tell(noln&&J&&!n.rev?homeward(p,h,n):busy?'重新規劃路線中…':n.rev?'請於安全處迴轉':'距路線 '+m10(n.d)+(J?'，請於安全處迴轉或改用 Google 地圖':'，請先騎往路線'));return}
+    if(out&&!busy&&s>8&&lost>(n.rev?5:J?3:20)&&(n.rev||n.d>Math.max(lost>12?.045:.06,acc/1000+.03))&&now>next){if(navigator.onLine)reroute(p,h);else noln=1}
+    tell(noln&&J&&!n.rev?homeward(p,h,n):busy?'重新規劃路線中…':n.rev?'請於安全處迴轉':'距路線 '+m10(n.d)+(J?navigator.onLine&&!sim?'，即將重新規劃路線':'，請於安全處迴轉或改用 Google 地圖':'，請先騎往路線'));return}
   if(said.off){said.off=said.fail=0;talk(said.joined?'已回到路線':'已進入路線')}
   if(said.joined&&k-k0>.05&&now-said.last<30000)for(const x of N.E)if(x.s&&!x.e&&x.k>k0&&x.k<k-.02&&!said['v'+x.n]){said['v'+x.n]=1;talk('已駛過'+x.n+'，如需換電請迴轉')}
   said.joined=1;said.last=now;
