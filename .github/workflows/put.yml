@@ -1,0 +1,33 @@
+name: put
+on: {push: {branches: [main], paths: ['.github/workflows/put.yml']}}
+permissions: {contents: write}
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/w.py <<'PYEND'
+          f='nav.js';s=open(f,encoding='utf8').read()
+          def r(a,b):
+              global s
+              assert s.count(a)==1,(s.count(a),a[:80]);s=s.replace(a,b)
+          # 橋前岔路僅為巷弄，或與橋無關之小路者，無上橋與走橋下之別，不提醒
+          r("'node.intersecting_edge.use']","'node.intersecting_edge.use','node.intersecting_edge.road_class']")
+          r(",r:(e.end_node?.intersecting_edges||[]).filter(",",lo:/^(trunk|primary|secondary|tertiary)$/.test(e.road_class)?(e.end_node?.intersecting_edges||[]).filter(x=>/^(residential|service_other)$/.test(x.road_class)).map(x=>x.begin_heading):[],r:(e.end_node?.intersecting_edges||[]).filter(")
+          r("if(h.length)F.push({k:e.b,h,","if(h.length)F.push({k:e.b,h,lo:h.every(x=>e.lo.includes(x)),")
+          r("const fork=(k,p,fwd=.03)=>R.F.filter(f=>f.k>=k-.35","""const alley=f=>{if(!f.lo||!ways.low)return false;const p=spot(R,f.k);return!ways.low.some(w=>!/[巷弄]/.test(w.n)&&w.g.some(q=>far1(q,p)<.02))};
+            const fork=(k,p,fwd=.03)=>R.F.filter(f=>!alley(f)&&f.k>=k-.35""")
+          r("async function under(R,say){const W=new Map(),pts=[];","async function under(R,say){const W=new Map(),low=[];let full1=0;const pts=[];")
+          r("for(const x of l.edges||[])if(x.edge?.bridge){","for(const x of l.edges||[])if(!x.edge?.bridge){if(/^(residential|service_other)$/.test(x.edge?.classification?.classification))low.push({g:dec(x.edge_info.shape),n:(x.edge_info.names||[]).join()})}else{")
+          r("||''})}await wait(1100)}}catch{}\n","||''})}await wait(1100)}full1=1}catch{}\n")
+          r("return[...W.values()]}","const A=[...W.values()];if(full1)A.low=low;return A}")
+          # 已保存之路線重新規劃一次
+          r("WAYP={quiet:'T',less:'R',fast:'S'},wayOf=id=>({Q:'quiet',T:'quiet',E:'less',G:'less',R:'less'})","WAYP={quiet:'U',less:'V',fast:'W'},wayOf=id=>({Q:'quiet',T:'quiet',U:'quiet',E:'less',G:'less',R:'less',V:'less'})")
+          open(f,'w',encoding='utf8').write(s)
+          PYEND
+          python3 /tmp/w.py
+          echo '439c7bd2f8a9ebd439256bb546ce7824fb160037a7d089151c7dda3e637f6318  nav.js' | sha256sum -c
+          git rm -q .github/workflows/put.yml; git add nav.js
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm '導航試用：橋下無路可走者不提醒上橋' && git push -q
